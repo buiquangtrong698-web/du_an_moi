@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, UniqueConstraint, func, text
+from sqlalchemy import Boolean, DateTime, ForeignKey, UniqueConstraint, false, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
@@ -24,6 +24,6 @@ class NotificationRead(Base):
         ForeignKey("members.id", ondelete="CASCADE"), index=True
     )
     is_read: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, server_default=text("0")
+        Boolean, nullable=False, server_default=false()
     )
     read_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

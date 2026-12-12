@@ -17,17 +17,25 @@ def normalize_database_url(raw_url: str | None) -> str:
             tmp_db = Path(tempfile.gettempdir()) / "steamcam.db"
             return f"sqlite:///{tmp_db.as_posix()}"
         return f"sqlite:///{(Path(__file__).resolve().parent / 'steamcam.db').as_posix()}"
-    url = raw_url.strip()
+    url = raw_url.strip().strip('"').strip("'")
     if url.startswith("postgres://"):
         return "postgresql+psycopg://" + url[len("postgres://") :]
     if url.startswith("postgresql://"):
         return "postgresql+psycopg://" + url[len("postgresql://") :]
+    if url.startswith("mysql://"):
+        url = "mysql+pymysql://" + url[len("mysql://") :]
+    if url.startswith("mysql+pymysql://") and "charset=" not in url.lower():
+        separator = "&" if "?" in url else "?"
+        url = f"{url}{separator}charset=utf8mb4"
     return url
 
 
 DATABASE_URL = normalize_database_url(os.getenv("DATABASE_URL"))
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
+engine_kwargs = {"connect_args": connect_args, "pool_pre_ping": True}
+if DATABASE_URL.startswith("mysql"):
+    engine_kwargs["pool_recycle"] = 280
+engine = create_engine(DATABASE_URL, **engine_kwargs)
 if DATABASE_URL.startswith("sqlite"):
     @event.listens_for(engine, "connect")
     def enable_sqlite_foreign_keys(connection, _):
