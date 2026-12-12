@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thành viên - steamCam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/chung.css?v=20261204-ui">
+    <link rel="stylesheet" href="../css/thanh_vien.css?v=20261204-ui">
+    <link rel="stylesheet" href="../css/member-cards.css?v=20261212-12">
+    <link rel="stylesheet" href="../css/effects.css?v=20261212-fx">
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <a class="brand" href="trang_chu.html" aria-label="steamCam"><span class="brand-mark"><img src="../img/logo.png" alt="Logo steamCam"></span><span>steam<span>Cam</span></span></a>
+        <nav class="nav-menu" aria-label="Điều hướng chính">
+          <a class="nav-item" href="trang_chu.html"><svg viewBox="0 0 24 24"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-8.8Z"/></svg><span>Trang chủ</span></a>
+          <a class="nav-item" href="quy_dinh.html"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Zm2 5h6M9 12h6"/></svg><span>Quy định</span></a>
+          <a class="nav-item active" href="thanh_vien.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Thành viên</span></a>
+          <a class="nav-item" href="giao_luu.html"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.35 8.8 8.8 0 0 1-3.6-.75L3 20l1-4.1A8.2 8.2 0 0 1 3 11.5C3 6.8 7 3 12 3s9 3.8 9 8.5Z"/></svg><span>Giao lưu</span></a>
+          <a class="nav-item" href="su_kien.html"><svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z"/></svg><span>Sự kiện</span></a>
+          <a class="nav-item" href="thong_bao.html"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span>Thông báo</span></a>
+        </nav>
+        <a class="sidebar-user" href="tai_khoan.html"><img src="../img/avatar-default.svg" alt="Ảnh đại diện">
+          <div><strong>Thành viên</strong><span>Thành viên</span></div><span class="icon-button" aria-hidden="true">›</span>
+        </a>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button class="mobile-menu" type="button" aria-label="Mở menu">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div><h1>Thành viên</h1></div>
+        </header>
+        <div class="content">
+          <section class="member-showcase" aria-label="Thẻ thành viên steamCam">
+            <header class="showcase-topbar">
+              <div class="showcase-brand">
+                <span class="showcase-brand-mark" aria-hidden="true"><img src="../img/logo.png" alt=""></span>
+                <div>
+                  <span class="showcase-brand-title">steamCam</span>
+                  <span class="showcase-brand-caption">THẺ THÀNH VIÊN 3D</span>
+                </div>
+              </div>
+              <div class="showcase-navigation">
+                <span id="showcaseCounter" class="showcase-counter" aria-live="polite">0 / 0</span>
+                <button class="showcase-icon-button" id="previousMember" type="button" aria-label="Thành viên trước" title="Thành viên trước (←)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button class="showcase-icon-button" id="nextMember" type="button" aria-label="Thành viên tiếp theo" title="Thành viên tiếp theo (→)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="showcase-main">
+              <section class="member-profile-panel" aria-live="polite">
+                <span class="showcase-eyebrow">HỒ SƠ CỘNG ĐỒNG</span>
+                <div class="profile-title-line">
+                  <div>
+                    <span class="profile-label">THÀNH VIÊN</span>
+                    <h2 id="memberName">Đang tải...</h2>
+                  </div>
+                  <span id="memberNumber" class="member-number">#---</span>
+                </div>
+                <p id="memberNickname" class="member-nickname"></p>
+                <div class="member-position-line">
+                  <span class="position-dot" aria-hidden="true"></span>
+                  <span id="memberPosition">Thành viên</span>
+                  <span id="featuredBadge" class="featured-badge" hidden>★ Nổi bật</span>
+                </div>
+                <div class="profile-divider"></div>
+                <span class="profile-label">GIỚI THIỆU</span>
+                <p id="memberIntroduction" class="member-introduction">Đang tải thông tin thành viên...</p>
+                <button id="openMemberProfile" class="profile-action" type="button" disabled>
+                  Xem hồ sơ chi tiết <span aria-hidden="true">↗</span>
+                </button>
+                <p class="profile-hint">Chọn avatar bên dưới để xem thẻ của từng thành viên.</p>
+              </section>
+
+              <section class="member-card-area" aria-label="Thẻ thành viên xoay 3D">
+                <div class="card-light-orbit" aria-hidden="true"></div>
+                <div class="member-card-perspective">
+                  <div class="member-card" id="memberCard" tabindex="0" role="button" aria-label="Thẻ thành viên. Kéo để xoay hoặc nhấn để xoay 360 độ">
+                    <div class="member-card-inner" id="memberCardInner">
+                      <article class="member-card-face member-card-front">
+                        <div class="card-holo" aria-hidden="true"></div>
+                        <div class="card-front-content">
+                          <div class="card-topline">
+                            <span class="card-edition">STEAMCAM COMMUNITY</span>
+                            <span class="card-star" aria-hidden="true">✦</span>
+                          </div>
+                          <div class="card-member-heading">
+                            <span id="cardPosition" class="card-position">THÀNH VIÊN</span>
+                            <span id="cardIndex" class="card-index">#---</span>
+                          </div>
+                          <div class="card-art-frame">
+                            <img id="cardAvatar" src="../img/avatar-default.svg" alt="">
+                            <span class="card-art-caption">STEAMCAM • MEMBER</span>
+                          </div>
+                          <div class="card-nameplate">
+                            <div>
+                              <span class="card-label">THẺ CỘNG ĐỒNG</span>
+                              <h3 id="cardName">Đang tải...</h3>
+                            </div>
+                            <span class="card-sparkle" aria-hidden="true">✦</span>
+                          </div>
+                          <p id="cardNickname" class="card-nickname"></p>
+                          <div class="card-footer">
+                            <span>CONNECT · CREATE · GROW</span>
+                            <span class="card-mark">SC</span>
+                          </div>
+                        </div>
+                      </article>
+                      <article class="member-card-face member-card-back" aria-hidden="true">
+                        <div class="card-back-pattern" aria-hidden="true"></div>
+                        <div class="back-emblem"><img src="../img/logo.png" alt=""></div>
+                        <span class="back-overline">STEAM CAM COMMUNITY</span>
+                        <strong id="cardBackName">steamCam</strong>
+                        <span class="back-divider"></span>
+                        <p>Kết nối, chia sẻ<br>và cùng nhau phát triển.</p>
+                        <span class="back-serial" id="cardBackIndex">MEMBER • #---</span>
+                        <span class="back-stars" aria-hidden="true">✦　✧　✦</span>
+                      </article>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-controls" aria-label="Điều khiển thẻ">
+                  <button id="spinMemberCard" class="card-control-primary" type="button"><span aria-hidden="true">↻</span> Xoay 360°</button>
+                  <button id="flipMemberCard" class="card-control-button" type="button"><span aria-hidden="true">⇄</span> <span id="flipMemberLabel">Lật mặt sau</span></button>
+                  <button id="resetMemberCard" class="card-control-button" type="button"><span aria-hidden="true">◎</span> Đặt lại</button>
+                </div>
+                <p class="card-instruction">Kéo thẻ để xoay tự do · Nhấn thẻ để xoay 360°</p>
+              </section>
+            </div>
+
+            <section class="member-dock" aria-label="Chọn thành viên">
+              <div class="dock-heading">
+                <button class="dock-arrow" id="dockPrevious" type="button" aria-label="Thành viên trước">‹</button>
+                <span><span class="dock-heading-icon" aria-hidden="true">↔</span> THÀNH VIÊN CỘNG ĐỒNG <strong id="dockTotal">0</strong></span>
+                <button class="dock-arrow" id="dockNext" type="button" aria-label="Thành viên tiếp theo">›</button>
+              </div>
+              <p id="memberLoadStatus" class="member-load-status" role="status">Đang tải thành viên...</p>
+              <div id="memberCarousel" class="member-carousel" aria-label="Danh sách avatar thành viên"></div>
+            </section>
+          </section>
+
+          <div class="member-modal-backdrop" id="memberModal" hidden>
+            <section class="member-info-modal" role="dialog" aria-modal="true" aria-labelledby="memberInfoName">
+              <button class="member-modal-close" type="button" aria-label="Đóng">×</button>
+              <span class="member-modal-eyebrow">HỒ SƠ THÀNH VIÊN</span>
+              <div class="member-modal-header">
+                <img id="memberInfoAvatar" src="../img/avatar-default.svg" alt="">
+                <div>
+                  <h2 id="memberInfoName">Thông tin thành viên</h2>
+                  <span class="member-modal-role" id="memberInfoPosition"></span>
+                </div>
+              </div>
+              <div class="member-info-row">
+                <span>Biệt danh</span>
+                <strong id="memberInfoNickname"></strong>
+              </div>
+              <div class="member-position-editor" id="memberPositionEditor" hidden>
+                <div class="member-position-editor-heading">
+                  <div>
+                    <span class="member-position-editor-label">CHỈNH SỬA CHỨC VỤ</span>
+                    <p class="member-position-admin-note">Chỉ trưởng nhóm có thể thay đổi chức vụ.</p>
+                  </div>
+                  <span class="member-position-editor-badge" aria-hidden="true">✦</span>
+                </div>
+                <div class="member-position-current">
+                  <span>Chức vụ hiện tại</span>
+                  <strong id="memberCurrentPosition">Thành viên</strong>
+                </div>
+                <div class="member-position-options" role="group" aria-label="Chọn chức vụ">
+                  <button class="member-position-choice" type="button" data-position="Thành viên" aria-pressed="false">
+                    <span>Thành viên</span>
+                    <span class="member-position-choice-mark" aria-hidden="true">✓</span>
+                  </button>
+                  <button class="member-position-choice" type="button" data-position="Trưởng nhóm" aria-pressed="false">
+                    <span>Trưởng nhóm</span>
+                    <span class="member-position-choice-mark" aria-hidden="true">✓</span>
+                  </button>
+                  <button class="member-position-choice" type="button" data-position="Phó nhóm" aria-pressed="false">
+                    <span>Phó nhóm</span>
+                    <span class="member-position-choice-mark" aria-hidden="true">✓</span>
+                  </button>
+                </div>
+                <div class="member-position-editor-actions">
+                  <button class="secondary-button" id="saveMemberPositionButton" type="button">Lưu thay đổi</button>
+                </div>
+                <p id="memberPositionStatus" role="status" aria-live="polite"></p>
+              </div>
+              <div class="member-info-introduction">
+                <span>Giới thiệu</span>
+                <p id="memberInfoIntroduction"></p>
+              </div>
+              <button class="primary-button" id="toggleFeaturedButton" type="button" hidden>Đưa lên thành viên nổi bật</button>
+              <p id="featuredActionStatus" role="status" aria-live="polite"></p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script>document.querySelector(".mobile-menu").addEventListener("click",()=>document.querySelector(".sidebar").classList.toggle("open"));</script>
+    <script src="../js/api-client.js"></script>
+    <script src="../js/confirm-dialog.js"></script>
+    <script src="../js/member-cards.js?v=20261212-11"></script>
+    <script src="../js/profile.js"></script>
+    <script src="../js/effects.js?v=20261212-fx"></script>
+  </body>
+</html>

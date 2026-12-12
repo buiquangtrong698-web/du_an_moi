@@ -1,0 +1,12 @@
+api/steamcam.db
+api/steamcam.db-journal
+api/__pycache__/
+api/model/__pycache__/
+api/schema/__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+uploads/*
+!uploads/.gitkeep
+backups/

@@ -1,0 +1,353 @@
+/* ==========================================================================
+   steamCam Motion & Micro-Interaction Effects
+   Tông cam-kem ấm áp, mượt mà (60fps), tôn trọng prefers-reduced-motion.
+   ========================================================================== */
+
+/* 1. Top Scroll Progress Bar */
+.sc-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 100;
+  pointer-events: none;
+  background: transparent;
+}
+
+.sc-scroll-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #fdba74 0%, #f97316 55%, #ea580c 100%);
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.5);
+  border-radius: 0 999px 999px 0;
+  transition: width 0.08s linear;
+}
+
+/* 2. Page Content Entrance */
+.content {
+  animation: scPageFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes scPageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 3. Scroll Reveal Animations */
+.sc-reveal {
+  opacity: 0;
+  transform: translateY(22px) scale(0.985);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--sc-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.sc-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Giữ đúng vị trí podium trên trang chủ sau khi reveal và không đè hiệu ứng hover */
+.home-feature-card.sc-reveal {
+  transform: translateY(calc(var(--podium-y, 0px) + 24px)) scale(0.96);
+}
+
+.home-feature-card.sc-reveal.is-visible {
+  transform: translateY(var(--podium-y, 0px)) scale(1);
+}
+
+.home-feature-card.sc-reveal.is-visible:hover {
+  transform: translateY(calc(var(--podium-y, 0px) - 10px)) scale(1.03);
+}
+
+.home-feature-card-center.sc-reveal.is-visible:hover {
+  transform: translateY(calc(var(--podium-y, -14px) - 12px)) scale(1.04);
+}
+
+/* 4. Button Shine Sweep & Click Ripple */
+.primary-button,
+.secondary-button,
+.join-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.primary-button::after,
+.join-button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-22deg);
+  pointer-events: none;
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.primary-button:hover:not(:disabled)::after,
+.join-button:hover::after {
+  left: 150%;
+}
+
+.sc-ripple {
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0);
+  background: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+  animation: scRippleExpand 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.secondary-button .sc-ripple {
+  background: rgba(249, 115, 22, 0.16);
+}
+
+@keyframes scRippleExpand {
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* 5. Interactive Card Spotlight Glow */
+.sc-spotlight-card {
+  position: relative;
+  --sc-mx: 50%;
+  --sc-my: 50%;
+}
+
+.sc-spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--sc-mx) var(--sc-my),
+    rgba(249, 115, 22, 0.11),
+    transparent 65%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 1;
+}
+
+.sc-spotlight-card:hover::after {
+  opacity: 1;
+}
+
+.sc-spotlight-card > :not(.featured-rank-badge):not(.featured-shine):not(.member-highlight-crown) {
+  position: relative;
+  z-index: 2;
+}
+
+/* 6. Hero Ambient Glow, Badge Pulse & Floating Sparkles */
+.hero-glow {
+  animation: scGlowPulse 5.2s ease-in-out infinite;
+}
+
+@keyframes scGlowPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+}
+
+.hero-badge {
+  position: relative;
+  animation: scBadgeFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes scBadgeFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.sc-hero-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.sc-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 146, 60, 0.65) 0%, rgba(251, 146, 60, 0) 72%);
+  opacity: 0;
+  animation: scParticleDrift var(--sc-dur, 7s) ease-in-out var(--sc-pdelay, 0s) infinite;
+}
+
+@keyframes scParticleDrift {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: var(--sc-popacity, 0.55);
+  }
+  75% {
+    opacity: var(--sc-popacity, 0.45);
+  }
+  100% {
+    transform: translate3d(var(--sc-dx, 16px), -28px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* 7. Micro-interactions: Nav Icon Bounce, Crown Wiggle, Avatar Pop */
+.nav-item svg {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-item:hover svg {
+  transform: scale(1.14) rotate(-5deg);
+}
+
+.member-highlight-crown {
+  animation: scCrownBob 2.8s ease-in-out infinite;
+}
+
+@keyframes scCrownBob {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-4px) rotate(4deg);
+  }
+}
+
+.member-highlight-avatar {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.member-highlight-card:hover .member-highlight-avatar {
+  transform: scale(1.07);
+  box-shadow: 0 12px 24px rgba(249, 115, 22, 0.24);
+}
+
+.member-highlight-card:hover .member-avatar-wrap .member-highlight-avatar {
+  transform: none;
+  box-shadow: none;
+}
+
+.home-link-icon,
+.value-icon {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.home-link-card:hover .home-link-icon,
+.group-value:hover .value-icon {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+/* 8. Back-to-top Floating Button */
+.sc-back-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #f4cfa8;
+  background: linear-gradient(180deg, #fffdf9 0%, #fff1e1 100%);
+  color: var(--orange-dark, #c84b0a);
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 10px 24px rgba(145, 76, 26, 0.16),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
+  z-index: 45;
+  transition:
+    opacity 0.25s ease,
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sc-back-to-top svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sc-back-to-top.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.sc-back-to-top:hover {
+  background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+  border-color: transparent;
+  color: #fff;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 14px 28px rgba(249, 115, 22, 0.34);
+}
+
+.sc-back-to-top:active {
+  transform: translateY(0) scale(0.96);
+}
+
+@media (max-width: 760px) {
+  .sc-back-to-top {
+    right: 16px;
+    bottom: 16px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* 9. Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .sc-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .sc-particle,
+  .hero-glow,
+  .hero-badge,
+  .member-highlight-crown {
+    animation: none !important;
+  }
+
+  .sc-scroll-progress {
+    display: none;
+  }
+}

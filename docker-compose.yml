@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-steamcam}
+      POSTGRES_USER: ${POSTGRES_USER:-steamcam}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-steamcam}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build: .
+    environment:
+      APP_ENV: production
+      SECRET_KEY: ${SECRET_KEY:-change-this-to-a-long-random-secret}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-steamcam}:${POSTGRES_PASSWORD:-steamcam}@db:5432/${POSTGRES_DB:-steamcam}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

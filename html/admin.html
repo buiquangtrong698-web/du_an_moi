@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản trị - STEAM CAM</title>
+    <link rel="stylesheet" href="../css/chung.css">
+    <link rel="stylesheet" href="../css/trang_chu.css">
+    <link rel="stylesheet" href="../css/effects.css?v=20261212-fx">
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <a class="brand" href="trang_chu.html"><span class="brand-mark"><img src="../img/logo.png" alt="Logo STEAM CAM"></span><span>STEAM<span>CAM</span></span></a>
+        <nav class="nav-menu">
+          <a class="nav-item" href="trang_chu.html">Trang chủ</a>
+          <a class="nav-item" href="thanh_vien.html">Thành viên</a>
+          <a class="nav-item" href="quy_dinh.html">Quy định</a>
+          <a class="nav-item" href="thong_bao.html">Thông báo</a>
+          <a class="nav-item" href="su_kien.html">Sự kiện</a>
+          <a class="nav-item active" href="admin.html" aria-current="page">Quản trị</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar"><div><h1>Admin Dashboard</h1></div></header>
+        <div class="content">
+          <section class="group-intro-panel">
+            <div class="group-intro-copy">
+              <span class="intro-label">TỔNG QUAN CỘNG ĐỒNG</span>
+              <h2>Số liệu theo thời gian thực</h2>
+              <p id="adminStatus">Đang tải dữ liệu...</p>
+            </div>
+            <div class="group-values" id="adminStats" aria-live="polite"></div>
+          </section>
+          <section class="home-links">
+            <article class="home-link-card rules-card"><div class="home-link-copy"><h3>Quản lý thành viên</h3><p>Tìm kiếm, khóa tài khoản, đổi vai trò và chọn thành viên nổi bật.</p><a class="text-button" href="thanh_vien.html">Mở danh sách →</a></div></article>
+            <article class="home-link-card community-card"><div class="home-link-copy"><h3>Quản lý quy định</h3><p>Tạo, chỉnh sửa và sắp xếp quy định cộng đồng.</p><a class="text-button" href="quy_dinh.html">Mở quy định →</a></div></article>
+            <article class="home-link-card community-card"><div class="home-link-copy"><h3>Quản lý thông báo</h3><p>Gửi thông tin, cập nhật tình trạng và theo dõi thông báo.</p><a class="text-button" href="thong_bao.html">Mở thông báo →</a></div></article>
+            <article class="home-link-card rules-card"><div class="home-link-copy"><h3>Quản lý sự kiện</h3><p>Tạo sự kiện, giới hạn số người và xuất danh sách đăng ký.</p><a class="text-button" href="su_kien.html">Mở sự kiện →</a></div></article>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="../js/api-client.js"></script>
+    <script src="../js/admin.js"></script>
+    <script src="../js/effects.js?v=20261212-fx"></script>
+  </body>
+</html>

@@ -1,0 +1,264 @@
+.community-hero {
+  min-height: 310px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 34px 38px;
+  border: 1px solid #f4d9be;
+  border-radius: 26px;
+  background:
+    linear-gradient(90deg, rgba(59, 39, 27, .62), rgba(59, 39, 27, .14)),
+    url("../img/giao_luu.png") center/cover no-repeat;
+  box-shadow: var(--shadow-md), inset 0 2px 0 rgba(255, 255, 255, .35);
+}
+
+.community-copy {
+  position: relative;
+  z-index: 2;
+  width: min(590px, 100%);
+  padding: 26px 30px;
+  color: #fffaf4;
+}
+
+.community-copy .hero-badge {
+  display: inline-flex;
+  margin-bottom: 10px;
+  padding: 5px 12px;
+  border: 1px solid #f6cfa9;
+  border-radius: 999px;
+  background: var(--orange-soft);
+  color: var(--orange-dark);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.community-copy h2 {
+  margin: 0 0 11px;
+  color: #fffaf4;
+  font-size: 29px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.community-copy h2 span {
+  color: var(--orange);
+}
+
+.community-copy p {
+  max-width: 470px;
+  margin: 0;
+  color: rgba(255, 250, 244, .92);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.community-art {
+  position: absolute;
+  right: 0;
+  width: 430px;
+  height: 300px;
+  pointer-events: none;
+}
+
+.bubble {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .08);
+}
+
+.bubble-one {
+  width: 260px;
+  height: 260px;
+  top: 20px;
+  right: 40px;
+}
+
+.bubble-two {
+  width: 170px;
+  height: 170px;
+  top: 65px;
+  right: 85px;
+}
+
+.community-section {
+  margin-top: 26px;
+}
+
+.community-section-heading {
+  margin-bottom: 16px;
+}
+
+.community-section-heading h2 {
+  margin: 5px 0 4px;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.community-section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.join-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.join-card {
+  min-width: 0;
+  min-height: 190px;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(170deg, #fff 0%, #fffaf4 100%);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .95);
+  transition: transform .22s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.join-card:hover {
+  transform: translateY(-3px);
+  border-color: #eab98d;
+  box-shadow: var(--shadow-md);
+}
+
+.join-logo {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #f6d4b3;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fff5eb, #ffe5cc);
+  color: var(--orange-dark);
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.join-card.discord .join-logo {
+  border-color: #dfd2fa;
+  background: linear-gradient(145deg, #f7f3ff, #ebe2ff);
+  color: var(--lavender-ink);
+}
+
+.join-copy {
+  min-width: 0;
+}
+
+.join-copy>span {
+  color: var(--orange-dark);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+
+.join-card.discord .join-copy>span {
+  color: var(--lavender-ink);
+}
+
+.join-card h3 {
+  margin: 4px 0 5px;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.join-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.join-button {
+  grid-column: 2;
+  justify-self: start;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px;
+  border: 1px solid #f2d1b3;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fb923c, #f97316);
+  color: #fff;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 8px 16px rgba(249, 115, 22, .2);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.join-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px rgba(249, 115, 22, .27);
+}
+
+@media (max-width: 900px) {
+  .join-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .community-hero {
+    min-height: 290px;
+    padding: 20px;
+    background-position: center, 65% center;
+  }
+
+  .community-copy {
+    padding: 22px 20px;
+  }
+
+  .community-copy h2 {
+    font-size: 24px;
+  }
+
+  .community-art {
+    right: -170px;
+    opacity: .7;
+  }
+
+  .join-card {
+    padding: 19px;
+  }
+}
+
+@media (max-width: 480px) {
+  .community-hero {
+    min-height: 300px;
+    padding: 15px;
+  }
+
+  .community-copy {
+    padding: 20px 17px;
+  }
+
+  .community-copy h2 {
+    font-size: 22px;
+  }
+
+  .join-card {
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .join-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    font-size: 21px;
+  }
+}
