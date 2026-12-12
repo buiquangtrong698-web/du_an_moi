@@ -1,11 +1,11 @@
 import os
-from pathlib import Path
 from logging.config import fileConfig
 
 from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
+from api.database import normalize_database_url
 from api.model import Base
 
 load_dotenv()
@@ -13,11 +13,8 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-database_url = os.getenv("DATABASE_URL")
-if not database_url:
-    database_url = f"sqlite:///{(Path(__file__).resolve().parents[1] / 'api' / 'steamcam.db').as_posix()}"
-if database_url:
-    config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
+database_url = normalize_database_url(os.getenv("DATABASE_URL"))
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 target_metadata = Base.metadata
 

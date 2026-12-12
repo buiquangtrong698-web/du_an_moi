@@ -1,4 +1,5 @@
 import os
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -106,17 +107,27 @@ else:
     )
 
 
-app = FastAPI(title="steamCam API", version="1.0.0", lifespan=lifespan)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
+def _get_cors_origins() -> list[str]:
+    origins = [
         origin.strip()
         for origin in os.getenv(
             "CORS_ORIGINS",
             "http://localhost:5500,http://127.0.0.1:5500",
         ).split(",")
         if origin.strip()
-    ],
+    ]
+    vercel_url = os.getenv("VERCEL_URL", "").strip()
+    if vercel_url:
+        origin = vercel_url if vercel_url.startswith("http") else f"https://{vercel_url}"
+        if origin not in origins:
+            origins.append(origin)
+    return origins
+
+
+app = FastAPI(title="steamCam API", version="1.0.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_get_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -124,9 +135,17 @@ app.add_middleware(
 
 ROOT = Path(__file__).resolve().parents[1]
 for directory in ("css", "html", "img", "js"):
-    app.mount(f"/{directory}", StaticFiles(directory=ROOT / directory), name=directory)
+    static_dir = ROOT / directory
+    if static_dir.is_dir():
+        app.mount(f"/{directory}", StaticFiles(directory=static_dir), name=directory)
 
-UPLOAD_DIR = ROOT / "uploads"
+_upload_dir_env = os.getenv("UPLOAD_DIR", "").strip()
+if _upload_dir_env:
+    UPLOAD_DIR = Path(_upload_dir_env)
+elif os.getenv("VERCEL"):
+    UPLOAD_DIR = Path(tempfile.gettempdir()) / "uploads"
+else:
+    UPLOAD_DIR = ROOT / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
@@ -689,35 +708,30 @@ def export_event_registrations(
     event = db.get(Event, event_id)
     if not event:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy sự kiện.")
-    members = db.scalars(
-        select(Member)
+    rows = db.execute(
+        select(Member, EventRegistration.created_at)
         .join(EventRegistration, EventRegistration.member_id == Member.id)
         .where(EventRegistration.event_id == event_id)
         .order_by(Member.full_name)
     ).all()
     output = io.StringIO()
+    output.write("\ufeff")
     writer = csv.writer(output)
     writer.writerow(["Họ tên", "Biệt danh", "Tên đăng nhập", "Email", "Ngày đăng ký"])
-    for member in members:
-        registration = db.scalar(
-            select(EventRegistration).where(
-                EventRegistration.event_id == event_id,
-                EventRegistration.member_id == member.id,
-            )
-        )
+    for member, registered_at in rows:
         writer.writerow(
             [
                 member.full_name,
                 member.nickname or "",
                 member.username,
                 member.email or "",
-                registration.created_at.isoformat() if registration else "",
+                registered_at.isoformat() if registered_at else "",
             ]
         )
     output.seek(0)
     return StreamingResponse(
         iter([output.getvalue()]),
-        media_type="text/csv",
+        media_type="text/csv; charset=utf-8",
         headers={
             "Content-Disposition": f'attachment; filename="event-{event_id}-registrations.csv"'
         },
@@ -730,15 +744,21 @@ def list_notifications(member: CurrentMember, db: DbSession, unread_only: bool =
     notifications = db.scalars(
         query.order_by(Notification.created_at.desc(), Notification.id.desc())
     ).all()
+    if not notifications:
+        return []
+    notification_ids = [n.id for n in notifications]
+    read_ids = set(
+        db.scalars(
+            select(NotificationReadModel.notification_id).where(
+                NotificationReadModel.member_id == member.id,
+                NotificationReadModel.notification_id.in_(notification_ids),
+                NotificationReadModel.is_read.is_(True),
+            )
+        ).all()
+    )
     results = []
     for notification in notifications:
-        read = db.scalar(
-            select(NotificationReadModel).where(
-                NotificationReadModel.notification_id == notification.id,
-                NotificationReadModel.member_id == member.id,
-            )
-        )
-        is_read = bool(read and read.is_read)
+        is_read = notification.id in read_ids
         if unread_only and is_read:
             continue
         result = NotificationRead.model_validate(notification)
@@ -784,46 +804,63 @@ def mark_notifications_read(member: CurrentMember, db: DbSession):
     notifications = db.scalars(
         select(Notification).where(Notification.recipient_id == member.id)
     ).all()
-    for notification in notifications:
-        read = db.scalar(
-            select(NotificationReadModel).where(
-                NotificationReadModel.notification_id == notification.id,
-                NotificationReadModel.member_id == member.id,
-            )
-        )
-        if not read:
-            db.add(
-                NotificationReadModel(
-                    notification_id=notification.id,
-                    member_id=member.id,
-                    is_read=True,
-                    read_at=datetime.now(),
+    if notifications:
+        notification_ids = [n.id for n in notifications]
+        existing_reads = {
+            read.notification_id: read
+            for read in db.scalars(
+                select(NotificationReadModel).where(
+                    NotificationReadModel.member_id == member.id,
+                    NotificationReadModel.notification_id.in_(notification_ids),
                 )
-            )
-        elif not read.is_read:
-            read.is_read = True
-            read.read_at = datetime.now()
-        notification.is_read = True
-    db.commit()
+            ).all()
+        }
+        now = datetime.now()
+        for notification in notifications:
+            read = existing_reads.get(notification.id)
+            if not read:
+                db.add(
+                    NotificationReadModel(
+                        notification_id=notification.id,
+                        member_id=member.id,
+                        is_read=True,
+                        read_at=now,
+                    )
+                )
+            elif not read.is_read:
+                read.is_read = True
+                read.read_at = now
+            notification.is_read = True
+        db.commit()
     return {"message": "Đã đánh dấu tất cả thông báo là đã đọc."}
 
 
 @app.get("/api/notifications/unread-count")
 def unread_notification_count(member: CurrentMember, db: DbSession):
-    notifications = db.scalars(
-        select(Notification).where(Notification.recipient_id == member.id)
-    ).all()
-    unread = 0
-    for notification in notifications:
-        read = db.scalar(
-            select(NotificationReadModel).where(
-                NotificationReadModel.notification_id == notification.id,
+    total = (
+        db.scalar(
+            select(func.count())
+            .select_from(Notification)
+            .where(Notification.recipient_id == member.id)
+        )
+        or 0
+    )
+    if total == 0:
+        return {"unread": 0}
+    read_count = (
+        db.scalar(
+            select(func.count())
+            .select_from(NotificationReadModel)
+            .join(Notification, Notification.id == NotificationReadModel.notification_id)
+            .where(
+                Notification.recipient_id == member.id,
                 NotificationReadModel.member_id == member.id,
+                NotificationReadModel.is_read.is_(True),
             )
         )
-        if not read or not read.is_read:
-            unread += 1
-    return {"unread": unread}
+        or 0
+    )
+    return {"unread": max(0, total - read_count)}
 
 
 @app.get("/", include_in_schema=False)

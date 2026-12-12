@@ -7,6 +7,9 @@ import time
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 _PASSWORD_ITERATIONS = 310_000

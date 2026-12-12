@@ -20,8 +20,11 @@ services:
       APP_ENV: production
       SECRET_KEY: ${SECRET_KEY:-change-this-to-a-long-random-secret}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-steamcam}:${POSTGRES_PASSWORD:-steamcam}@db:5432/${POSTGRES_DB:-steamcam}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
     ports:
       - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy

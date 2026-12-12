@@ -6,15 +6,21 @@
     const headers = new Headers(options.headers || {});
     const token = localStorage.getItem(tokenKey);
     if (token) headers.set("Authorization", `Bearer ${token}`);
-    if (options.body && !headers.has("Content-Type")) {
+    if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
 
     const response = await fetch(`/api${path}`, { ...options, headers });
     if (response.status === 204) return null;
-    const body = await response.json();
+    const contentType = response.headers.get("content-type") || "";
+    const body = contentType.includes("application/json")
+      ? await response.json()
+      : await response.text();
     if (!response.ok) {
-      const message = typeof body.detail === "string" ? body.detail : "Yêu cầu không thành công.";
+      const message =
+        body && typeof body === "object" && typeof body.detail === "string"
+          ? body.detail
+          : "Yêu cầu không thành công.";
       throw new Error(message);
     }
     return body;

@@ -1,4 +1,5 @@
 import os
+import tempfile
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
@@ -10,12 +11,23 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    f"sqlite:///{(Path(__file__).resolve().parent / 'steamcam.db').as_posix()}",
-)
+def normalize_database_url(raw_url: str | None) -> str:
+    if not raw_url or not raw_url.strip():
+        if os.getenv("VERCEL"):
+            tmp_db = Path(tempfile.gettempdir()) / "steamcam.db"
+            return f"sqlite:///{tmp_db.as_posix()}"
+        return f"sqlite:///{(Path(__file__).resolve().parent / 'steamcam.db').as_posix()}"
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
+
+
+DATABASE_URL = normalize_database_url(os.getenv("DATABASE_URL"))
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, connect_args=connect_args)
+engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
 if DATABASE_URL.startswith("sqlite"):
     @event.listens_for(engine, "connect")
     def enable_sqlite_foreign_keys(connection, _):
