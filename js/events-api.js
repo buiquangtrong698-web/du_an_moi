@@ -6,12 +6,14 @@ const toast = document.getElementById("eventToast");
 let events = [];
 let registeredEventIds = new Set();
 let activeFilter = "upcoming";
+let toastTimer = null;
 const DEFAULT_EVENT_CAPACITY = 30;
 
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
-  window.setTimeout(() => toast.classList.remove("show"), 2600);
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
 function toEventView(event) {
@@ -150,9 +152,9 @@ function renderEvents() {
   eventList.replaceChildren();
   if (visibleEvents.length === 0) {
     const empty = createElement("div", "event-empty");
-    const title = events.length === 0
-      ? activeFilter === "past" ? "Chưa có sự kiện nào đã kết thúc" : "Chưa có sự kiện nào"
-      : activeFilter === "past" ? "Chưa có sự kiện nào đã kết thúc" : "Không tìm thấy sự kiện phù hợp";
+    const title = activeFilter === "past"
+      ? "Chưa có sự kiện nào đã kết thúc"
+      : events.length === 0 ? "Chưa có sự kiện nào" : "Không tìm thấy sự kiện phù hợp";
     empty.append(
       createElement("strong", "", title),
       createElement("span", "", "Hãy đổi bộ lọc hoặc tạo một sự kiện mới cho cộng đồng.")
@@ -219,9 +221,6 @@ function closeEventModal() {
   document.getElementById("addEventButton").focus();
 }
 
-document.querySelector(".mobile-menu").addEventListener("click", () => {
-  document.querySelector(".sidebar").classList.toggle("open");
-});
 document.getElementById("addEventButton").addEventListener("click", openEventModal);
 document.getElementById("closeEventModal").addEventListener("click", closeEventModal);
 document.getElementById("cancelEvent").addEventListener("click", closeEventModal);

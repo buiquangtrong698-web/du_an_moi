@@ -5,18 +5,19 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-if __package__:
-    from .model import Event, Member, Notification
-else:
-    from model import Event, Member, Notification
+from .model import Event, Member, Notification
 
 
 def reject_null_fields(payload: BaseModel, fields: set[str]) -> None:
-    invalid = fields.intersection(payload.model_fields_set)
-    if any(getattr(payload, field) is None for field in invalid):
+    null_fields = sorted(
+        field
+        for field in fields.intersection(payload.model_fields_set)
+        if getattr(payload, field) is None
+    )
+    if null_fields:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Các trường sau không được để trống: {', '.join(sorted(invalid))}.",
+            detail=f"Các trường sau không được để trống: {', '.join(null_fields)}.",
         )
 
 

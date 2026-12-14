@@ -3,14 +3,9 @@ from typing import Annotated, TypeAlias
 from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
-if __package__:
-    from .database import get_db
-    from .model import Member
-    from .security import read_access_token
-else:
-    from database import get_db
-    from model import Member
-    from security import read_access_token
+from .database import get_db
+from .model import Member
+from .security import read_access_token
 
 
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]

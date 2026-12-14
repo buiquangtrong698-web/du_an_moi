@@ -8,7 +8,7 @@ from .thanh_vien import (
     MemberSummaryRead,
     MemberUpdate,
 )
-from .thong_bao import NotificationCreate, NotificationRead, NotificationUpdate
+from .thong_bao import NotificationRead, NotificationUpdate
 from .quy_dinh import RuleCreate, RuleRead, RuleUpdate
 
 __all__ = [
@@ -25,7 +25,6 @@ __all__ = [
     "EventCreate",
     "EventRead",
     "EventUpdate",
-    "NotificationCreate",
     "NotificationRead",
     "NotificationUpdate",
 ]

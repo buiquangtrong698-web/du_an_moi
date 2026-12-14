@@ -10,10 +10,6 @@ class NotificationBase(BaseModel):
     message: str
 
 
-class NotificationCreate(NotificationBase):
-    pass
-
-
 class NotificationUpdate(BaseModel):
     is_read: bool
 

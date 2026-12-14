@@ -171,10 +171,7 @@ async function renderNotifications() {
   notificationCount.textContent = `${notifications.length} thông báo`;
   notificationCount.hidden = notifications.length === 0;
   notificationEmpty.hidden = visibleNotifications.length > 0;
-  if (notifications.length === 0) {
-    notificationEmptyTitle.textContent = "Chưa có thông báo";
-    notificationEmptyMessage.textContent = "Thông báo mới sẽ xuất hiện tại đây.";
-  } else if (activeNotificationFilter === "unread") {
+  if (notifications.length > 0 && activeNotificationFilter === "unread") {
     notificationEmptyTitle.textContent = "Bạn đã đọc hết";
     notificationEmptyMessage.textContent = "Hiện không còn thông báo chưa đọc.";
   } else {

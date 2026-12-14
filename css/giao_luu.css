@@ -1,79 +1,141 @@
 .community-hero {
-  min-height: 310px;
+  min-height: 224px;
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
-  padding: 34px 38px;
-  border: 1px solid #f4d9be;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 36px 42px;
+  border: 1px solid var(--line, #f0dfd0);
   border-radius: 26px;
-  background:
-    linear-gradient(90deg, rgba(59, 39, 27, .62), rgba(59, 39, 27, .14)),
-    url("../img/giao_luu.png") center/cover no-repeat;
-  box-shadow: var(--shadow-md), inset 0 2px 0 rgba(255, 255, 255, .35);
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 244, 232, 0.88) 58%,
+    rgba(255, 232, 208, 0.85) 100%
+  );
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 18px 42px -16px rgba(154, 72, 20, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.community-hero::before {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: -50px;
+  width: 290px;
+  height: 290px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--sc-accent-rgb, 249, 115, 22), 0.24) 0%, transparent 70%);
+  pointer-events: none;
 }
 
 .community-copy {
   position: relative;
   z-index: 2;
-  width: min(590px, 100%);
-  padding: 26px 30px;
-  color: #fffaf4;
+  flex: 1;
+  min-width: 0;
+  max-width: 600px;
+  color: var(--ink);
 }
 
 .community-copy .hero-badge {
   display: inline-flex;
-  margin-bottom: 10px;
-  padding: 5px 12px;
-  border: 1px solid #f6cfa9;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 6px 13px;
+  border: 1px solid rgba(var(--sc-accent-rgb, 249, 115, 22), 0.28);
   border-radius: 999px;
-  background: var(--orange-soft);
-  color: var(--orange-dark);
-  font-size: 10px;
+  background: rgba(var(--sc-accent-rgb, 249, 115, 22), 0.1);
+  color: var(--sc-accent-dark, #c84b0a);
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 1.2px;
+  letter-spacing: 1.4px;
 }
 
 .community-copy h2 {
-  margin: 0 0 11px;
-  color: #fffaf4;
-  font-size: 29px;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: clamp(28px, 3.2vw, 40px);
   font-weight: 900;
-  line-height: 1.25;
+  line-height: 1.15;
+  letter-spacing: -0.9px;
 }
 
 .community-copy h2 span {
-  color: var(--orange);
+  color: var(--sc-accent, #f97316);
 }
 
 .community-copy p {
-  max-width: 470px;
+  max-width: 520px;
   margin: 0;
-  color: rgba(255, 250, 244, .92);
-  font-size: 14px;
-  line-height: 1.7;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.65;
 }
 
 .community-art {
-  position: absolute;
-  right: 0;
-  width: 430px;
-  height: 300px;
-  pointer-events: none;
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.bubble {
-  position: absolute;
-  border: 1px solid rgba(255, 255, 255, .16);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .08);
+.community-emblem-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 26px;
+  border-radius: 22px;
+  border: 1px solid rgba(var(--sc-accent-rgb, 249, 115, 22), 0.22);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 32px -12px rgba(var(--sc-accent-rgb, 249, 115, 22), 0.24);
 }
 
-.bubble-one {
-  width: 260px;
-  height: 260px;
-  top: 20px;
-  right: 40px;
+html[data-sc-palette="midnight"] .community-emblem-card {
+  background: rgba(34, 23, 17, 0.78);
+  border-color: rgba(var(--sc-accent-rgb, 251, 146, 60), 0.26);
+}
+
+.community-emblem-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #38bdf8, #4f46e5);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.42);
+}
+
+.community-emblem-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.community-emblem-chip {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--sc-accent-dark, #c84b0a);
+  letter-spacing: 0.3px;
+}
+
+html[data-sc-palette="midnight"] .community-emblem-chip {
+  color: var(--sc-accent-light, #fdba74);
 }
 
 .bubble-two {
@@ -212,22 +274,20 @@
 
 @media (max-width: 760px) {
   .community-hero {
-    min-height: 290px;
-    padding: 20px;
-    background-position: center, 65% center;
-  }
-
-  .community-copy {
-    padding: 22px 20px;
+    min-height: 0;
+    padding: 26px 24px;
   }
 
   .community-copy h2 {
-    font-size: 24px;
+    font-size: clamp(26px, 6vw, 34px);
+  }
+
+  .community-copy p {
+    font-size: 14px;
   }
 
   .community-art {
-    right: -170px;
-    opacity: .7;
+    display: none;
   }
 
   .join-card {
@@ -237,16 +297,12 @@
 
 @media (max-width: 480px) {
   .community-hero {
-    min-height: 300px;
-    padding: 15px;
-  }
-
-  .community-copy {
-    padding: 20px 17px;
+    min-height: 0;
+    padding: 22px 18px;
   }
 
   .community-copy h2 {
-    font-size: 22px;
+    font-size: 25px;
   }
 
   .join-card {

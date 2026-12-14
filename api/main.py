@@ -1,11 +1,12 @@
+import csv
+import io
 import os
+import sys
 import tempfile
+import uuid
 from datetime import datetime
 from pathlib import Path
 
-import csv
-import io
-import uuid
 from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse, StreamingResponse
@@ -13,98 +14,63 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
-if __package__:
-    from .database import lifespan
-    from .dependencies import (
-        AdminMember,
-        CurrentMember,
-        DbSession,
-        LeaderMember,
-        get_current_member,
-        get_optional_member,
-        require_admin,
-    )
-    from .model import (
-        ActivityLog,
-        Event,
-        EventRegistration,
-        Member,
-        Notification,
-        NotificationRead as NotificationReadModel,
-        Rule,
-        UploadedFile,
-    )
-    from .schema import (
-        EventCreate,
-        EventRead,
-        EventUpdate,
-        AdminMemberUpdate,
-        LoginRequest,
-        MemberCreate,
-        MemberPositionUpdate,
-        MemberRead,
-        MemberSummaryRead,
-        MemberUpdate,
-        NotificationRead,
-        NotificationUpdate,
-        RuleCreate,
-        RuleRead,
-        RuleUpdate,
-    )
-    from .security import create_access_token, hash_password, verify_password
-    from .services import (
-        add_notification,
-        ensure_event_capacity,
-        local_datetime,
-        reject_blank_fields,
-        reject_null_fields,
-    )
-else:
-    from database import lifespan
-    from dependencies import (
-        AdminMember,
-        CurrentMember,
-        DbSession,
-        LeaderMember,
-        get_current_member,
-        get_optional_member,
-        require_admin,
-    )
-    from model import (
-        ActivityLog,
-        Event,
-        EventRegistration,
-        Member,
-        Notification,
-        NotificationRead as NotificationReadModel,
-        Rule,
-        UploadedFile,
-    )
-    from schema import (
-        EventCreate,
-        EventRead,
-        EventUpdate,
-        AdminMemberUpdate,
-        LoginRequest,
-        MemberCreate,
-        MemberPositionUpdate,
-        MemberRead,
-        MemberSummaryRead,
-        MemberUpdate,
-        NotificationRead,
-        NotificationUpdate,
-        RuleCreate,
-        RuleRead,
-        RuleUpdate,
-    )
-    from security import create_access_token, hash_password, verify_password
-    from services import (
-        add_notification,
-        ensure_event_capacity,
-        local_datetime,
-        reject_blank_fields,
-        reject_null_fields,
-    )
+ROOT = Path(__file__).resolve().parents[1]
+if not __package__ and str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from api.database import lifespan
+from api.dependencies import (
+    AdminMember,
+    CurrentMember,
+    DbSession,
+    LeaderMember,
+    OptionalMember,
+    get_current_member,
+    require_admin,
+)
+from api.model import (
+    ActivityLog,
+    Event,
+    EventRegistration,
+    Member,
+    Notification,
+    NotificationRead as NotificationReadModel,
+    Rule,
+    UploadedFile,
+)
+from api.schema import (
+    AdminMemberUpdate,
+    EventCreate,
+    EventRead,
+    EventUpdate,
+    LoginRequest,
+    MemberCreate,
+    MemberPositionUpdate,
+    MemberRead,
+    MemberSummaryRead,
+    MemberUpdate,
+    NotificationRead,
+    NotificationUpdate,
+    RuleCreate,
+    RuleRead,
+    RuleUpdate,
+)
+from api.security import create_access_token, hash_password, verify_password
+from api.services import (
+    add_notification,
+    ensure_event_capacity,
+    local_datetime,
+    reject_blank_fields,
+    reject_null_fields,
+)
+
+MAX_AVATAR_BYTES = 1_572_864
+ALLOWED_AVATAR_TYPES = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+}
 
 
 def _get_cors_origins() -> list[str]:
@@ -133,7 +99,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-ROOT = Path(__file__).resolve().parents[1]
 for directory in ("css", "html", "img", "js"):
     static_dir = ROOT / directory
     if static_dir.is_dir():
@@ -155,8 +120,8 @@ def health_check():
     return {"status": "ok"}
 
 
-@app.get("/api/admin/stats")
-def admin_stats(admin: AdminMember, db: DbSession):
+@app.get("/api/admin/stats", dependencies=[Depends(require_admin)])
+def admin_stats(db: DbSession):
     return {
         "accounts": db.scalar(select(func.count()).select_from(Member)) or 0,
         "members": db.scalar(
@@ -179,24 +144,18 @@ def upload_avatar(
     db: DbSession,
     file: UploadFile = File(...),
 ):
-    allowed_types = {"image/jpeg", "image/png", "image/webp", "image/gif"}
-    if file.content_type not in allowed_types:
+    extension = ALLOWED_AVATAR_TYPES.get(file.content_type or "")
+    if not extension:
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             detail="Chỉ hỗ trợ ảnh JPEG, PNG, WebP hoặc GIF.",
         )
-    content = file.file.read(1572865)
-    if len(content) > 1572864:
+    content = file.file.read(MAX_AVATAR_BYTES + 1)
+    if len(content) > MAX_AVATAR_BYTES:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail="Ảnh đại diện tối đa 1,5 MB.",
         )
-    extension = {
-        "image/jpeg": ".jpg",
-        "image/png": ".png",
-        "image/webp": ".webp",
-        "image/gif": ".gif",
-    }[file.content_type]
     stored_name = f"{uuid.uuid4().hex}{extension}"
     destination = UPLOAD_DIR / stored_name
     destination.write_bytes(content)
@@ -535,7 +494,7 @@ def delete_rule(rule_id: int, db: DbSession):
 @app.get("/api/events", response_model=list[EventRead])
 def list_events(
     db: DbSession,
-    member: Member | None = Depends(get_optional_member),
+    member: OptionalMember = None,
     q: str | None = Query(default=None, max_length=100),
     category: str | None = Query(default=None, max_length=50),
     status_filter: str = Query(default="all", alias="status", pattern="^(all|upcoming|past)$"),
@@ -699,10 +658,9 @@ def cancel_event_registration(event_id: int, member: CurrentMember, db: DbSessio
     return event
 
 
-@app.get("/api/events/{event_id}/registrations/export")
+@app.get("/api/events/{event_id}/registrations/export", dependencies=[Depends(require_admin)])
 def export_event_registrations(
     event_id: int,
-    admin: AdminMember,
     db: DbSession,
 ):
     event = db.get(Event, event_id)

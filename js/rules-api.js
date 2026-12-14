@@ -4,6 +4,7 @@ const ruleForm = document.getElementById("ruleForm");
 let rules = [];
 let isAdmin = false;
 let ruleModalTrigger = null;
+let ruleToastTimer = null;
 
 function showRuleToast(message) {
   let toast = document.getElementById("ruleToast");
@@ -16,7 +17,8 @@ function showRuleToast(message) {
   }
   toast.textContent = message;
   toast.classList.add("show");
-  window.setTimeout(() => toast.classList.remove("show"), 2400);
+  clearTimeout(ruleToastTimer);
+  ruleToastTimer = window.setTimeout(() => toast.classList.remove("show"), 2400);
 }
 
 function renderRules() {

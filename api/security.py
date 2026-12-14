@@ -12,7 +12,6 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-_PASSWORD_ITERATIONS = 310_000
 _PASSWORD_HASHER = PasswordHasher(
     time_cost=3,
     memory_cost=65536,
@@ -29,14 +28,6 @@ if _TOKEN_SECRET == _DEV_SECRET and os.getenv("APP_ENV", "development") == "prod
 
 def hash_password(password: str) -> str:
     return _PASSWORD_HASHER.hash(password)
-
-
-def _hash_password_pbkdf2(password: str) -> str:
-    salt = os.urandom(16)
-    digest = hashlib.pbkdf2_hmac(
-        "sha256", password.encode("utf-8"), salt, _PASSWORD_ITERATIONS
-    )
-    return f"{_PASSWORD_ITERATIONS}${salt.hex()}${digest.hex()}"
 
 
 def verify_password(password: str, stored_hash: str) -> bool:

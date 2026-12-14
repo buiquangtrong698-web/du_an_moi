@@ -48,12 +48,8 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def initialize_database() -> None:
-    if __package__:
-        from .model import Base, Member
-        from .model.seed import seed_default_rules
-    else:
-        from model import Base, Member
-        from model.seed import seed_default_rules
+    from .model import Base, Member
+    from .model.seed import seed_default_rules
 
     Base.metadata.create_all(bind=engine)
     member_columns = {column["name"] for column in inspect(engine).get_columns("members")}

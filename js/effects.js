@@ -8,6 +8,165 @@
   const isFinePointer =
     window.matchMedia && window.matchMedia("(pointer: fine)").matches;
 
+  /* 0. 3 Designer Palettes (Hoàng Hôn / Ngọc Trai / Đêm Tối) + Artistic Background */
+  const PALETTE_CONFIG = {
+    sunset: {
+      icon: "🌅",
+      label: "Hoàng Hôn",
+      title: "Hoàng Hôn Kem Sữa",
+      rgb: "249, 115, 22",
+      hueBase: 22,
+      sparks: ["#f97316", "#fb923c", "#fbbf24", "#ea580c", "#fdba74"]
+    },
+    ivory: {
+      icon: "💎",
+      label: "Ngọc Trai",
+      title: "Ngọc Trai Pastel",
+      rgb: "249, 115, 22",
+      hueBase: 18,
+      sparks: ["#f97316", "#fb7185", "#a78bfa", "#38bdf8", "#fbbf24"]
+    },
+    midnight: {
+      icon: "🌙",
+      label: "Đêm Tối",
+      title: "Đêm Hoàng Hôn",
+      rgb: "251, 146, 60",
+      hueBase: 28,
+      sparks: ["#fb923c", "#fde047", "#f97316", "#fb7185", "#fdba74"]
+    }
+  };
+
+  let currentPalette = "sunset";
+
+  function applyPalette(name, persist) {
+    currentPalette = PALETTE_CONFIG[name] ? name : "sunset";
+    if (currentPalette === "sunset") {
+      document.documentElement.removeAttribute("data-sc-palette");
+    } else {
+      document.documentElement.setAttribute("data-sc-palette", currentPalette);
+    }
+    if (persist) {
+      try {
+        window.localStorage.setItem("sc_palette", currentPalette);
+      } catch {
+        /* ignore storage errors */
+      }
+    }
+    const cfg = PALETTE_CONFIG[currentPalette];
+    const triggerIcon = document.querySelector(".sc-palette-trigger-icon");
+    const triggerLabel = document.querySelector(".sc-palette-trigger-label");
+    if (triggerIcon) triggerIcon.textContent = cfg.icon;
+    if (triggerLabel) triggerLabel.textContent = cfg.label;
+
+    document.querySelectorAll(".sc-palette-option").forEach((btn) => {
+      const active = btn.dataset.palette === currentPalette;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-checked", active ? "true" : "false");
+    });
+  }
+
+  try {
+    const savedPalette = window.localStorage.getItem("sc_palette");
+    if (savedPalette) applyPalette(savedPalette, false);
+  } catch {
+    /* ignore storage errors */
+  }
+
+  function initArtisticBackground() {
+    if (document.querySelector(".sc-bg-canvas")) return;
+    const bg = document.createElement("div");
+    bg.className = "sc-bg-canvas";
+    bg.setAttribute("aria-hidden", "true");
+    bg.innerHTML =
+      '<div class="sc-bg-orb sc-bg-orb-1"></div>' +
+      '<div class="sc-bg-orb sc-bg-orb-2"></div>' +
+      '<div class="sc-bg-orb sc-bg-orb-3"></div>' +
+      '<div class="sc-bg-dot-grid"></div>';
+    document.body.insertBefore(bg, document.body.firstChild);
+  }
+
+  function initPaletteDock() {
+    const topbar = document.querySelector(".topbar");
+    if (!topbar || topbar.querySelector(".sc-palette-menu")) return;
+
+    const menu = document.createElement("div");
+    menu.className = "sc-palette-menu";
+
+    const activeCfg = PALETTE_CONFIG[currentPalette] || PALETTE_CONFIG.sunset;
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "sc-palette-trigger";
+    trigger.setAttribute("aria-haspopup", "menu");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-label", "Chọn giao diện màu");
+    trigger.innerHTML =
+      '<span class="sc-palette-trigger-icon" aria-hidden="true">' +
+      activeCfg.icon +
+      '</span><span class="sc-palette-trigger-label">' +
+      activeCfg.label +
+      '</span><svg class="sc-palette-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+    const dropdown = document.createElement("div");
+    dropdown.className = "sc-palette-dropdown";
+    dropdown.setAttribute("role", "menu");
+
+    function closeMenu() {
+      menu.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleMenu() {
+      const opening = !menu.classList.contains("is-open");
+      menu.classList.toggle("is-open", opening);
+      trigger.setAttribute("aria-expanded", opening ? "true" : "false");
+    }
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMenu();
+    });
+
+    Object.keys(PALETTE_CONFIG).forEach((key) => {
+      const cfg = PALETTE_CONFIG[key];
+      const opt = document.createElement("button");
+      opt.type = "button";
+      const isAct = key === currentPalette;
+      opt.className = "sc-palette-option" + (isAct ? " is-active" : "");
+      opt.dataset.palette = key;
+      opt.setAttribute("role", "menuitemradio");
+      opt.setAttribute("aria-checked", isAct ? "true" : "false");
+      opt.innerHTML =
+        '<span aria-hidden="true">' +
+        cfg.icon +
+        "</span><span>" +
+        cfg.title +
+        '</span><span class="sc-palette-check" aria-hidden="true">✓</span>';
+      opt.addEventListener("click", (e) => {
+        applyPalette(key, true);
+        spawnSparks(e.clientX, e.clientY, 10);
+        closeMenu();
+      });
+      dropdown.appendChild(opt);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!menu.contains(e.target)) closeMenu();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMenu();
+    });
+
+    menu.appendChild(trigger);
+    menu.appendChild(dropdown);
+
+    const actions = topbar.querySelector(".topbar-actions");
+    if (actions) {
+      actions.insertBefore(menu, actions.firstChild);
+    } else {
+      topbar.appendChild(menu);
+    }
+  }
+
   /* 1. Top Scroll Progress Bar & Back-to-top Button */
   function initScrollChrome() {
     const progressWrap = document.createElement("div");
@@ -64,21 +223,16 @@
     ".group-intro-panel",
     ".group-value",
     ".home-featured-members",
-    ".home-feature-card",
     ".home-link-card",
     ".join-card",
     ".rules-page-heading",
     ".rule-card",
     ".event-toolbar-card",
     ".event-card",
-    ".notification-card",
-    ".notif-card",
     ".profile-card",
     ".account-info",
     ".bio-card",
-    ".session-card",
-    ".account-card",
-    ".member-row"
+    ".session-card"
   ].join(",");
 
   let revealObserver = null;
@@ -141,6 +295,8 @@
             if (node.nodeType === 1) {
               registerRevealElements(node);
               attachSpotlightToScope(node);
+              attachProCardsToScope(node);
+              attachMagneticToScope(node);
             }
           });
         });
@@ -178,11 +334,8 @@
     ".home-link-card",
     ".join-card",
     ".group-value",
-    ".member-highlight-card",
     ".rule-card",
     ".event-card",
-    ".notification-card",
-    ".notif-card",
     ".profile-card"
   ].join(",");
 
@@ -216,44 +369,156 @@
     }
   }
 
-  /* 5. Hero Ambient Particles & Subtle Parallax */
+  /* 5. Hero Interactive Canvas Fireflies, X-Ray Grid & Subtle Parallax */
   function initHeroEffects() {
     if (prefersReducedMotion) return;
 
     const heroes = document.querySelectorAll(
-      ".hero, .event-hero, .community-hero"
+      ".hero, .event-hero, .community-hero, .notification-page-heading"
     );
 
     heroes.forEach((hero) => {
-      if (hero.querySelector(".sc-hero-particles")) return;
-      const layer = document.createElement("div");
-      layer.className = "sc-hero-particles";
-      layer.setAttribute("aria-hidden", "true");
+      if (hero.dataset.scHeroProInit === "1") return;
+      hero.dataset.scHeroProInit = "1";
 
-      const specs = [
-        { left: "12%", top: "24%", size: 12, dur: 6.5, delay: 0.2, dx: 14, op: 0.45 },
-        { left: "28%", top: "74%", size: 16, dur: 7.8, delay: 1.4, dx: -16, op: 0.35 },
-        { left: "48%", top: "18%", size: 10, dur: 5.9, delay: 0.9, dx: 12, op: 0.42 },
-        { left: "66%", top: "78%", size: 14, dur: 7.2, delay: 2.1, dx: -12, op: 0.38 },
-        { left: "82%", top: "26%", size: 18, dur: 8.4, delay: 0.6, dx: 18, op: 0.32 },
-        { left: "90%", top: "66%", size: 11, dur: 6.2, delay: 1.8, dx: -10, op: 0.44 }
-      ];
+      // X-Ray Spotlight Grid overlay
+      if (isFinePointer && !hero.querySelector(".sc-xray-grid")) {
+        const xray = document.createElement("div");
+        xray.className = "sc-xray-grid";
+        xray.setAttribute("aria-hidden", "true");
+        hero.insertBefore(xray, hero.firstChild);
 
-      specs.forEach((s) => {
-        const dot = document.createElement("span");
-        dot.className = "sc-particle";
-        dot.style.left = s.left;
-        dot.style.top = s.top;
-        dot.style.width = s.size + "px";
-        dot.style.height = s.size + "px";
-        dot.style.setProperty("--sc-dur", s.dur + "s");
-        dot.style.setProperty("--sc-pdelay", s.delay + "s");
-        dot.style.setProperty("--sc-dx", s.dx + "px");
-        dot.style.setProperty("--sc-popacity", String(s.op));
-        layer.appendChild(dot);
-      });
+        hero.addEventListener("pointermove", (e) => {
+          const rect = hero.getBoundingClientRect();
+          hero.style.setProperty("--sc-hx", (e.clientX - rect.left).toFixed(1) + "px");
+          hero.style.setProperty("--sc-hy", (e.clientY - rect.top).toFixed(1) + "px");
+        });
+      }
 
-      hero.insertBefore(layer, hero.firstChild);
+      // Interactive Canvas Fireflies Network
+      if (!hero.querySelector(".sc-fireflies-canvas")) {
+        const canvas = document.createElement("canvas");
+        canvas.className = "sc-fireflies-canvas";
+        canvas.setAttribute("aria-hidden", "true");
+        hero.insertBefore(canvas, hero.firstChild);
+
+        const ctx = canvas.getContext("2d");
+        let w = 0;
+        let h = 0;
+        const mouse = { x: -999, y: -999, active: false };
+        const dots = [];
+        let isVisible = true;
+
+        function resize() {
+          const rect = hero.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = rect.width;
+          h = rect.height;
+          canvas.width = Math.max(1, Math.floor(w * dpr));
+          canvas.height = Math.max(1, Math.floor(h * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          dots.length = 0;
+          const count = Math.min(34, Math.max(16, Math.floor((w * h) / 11000)));
+          for (let i = 0; i < count; i++) {
+            dots.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              vx: (Math.random() - 0.5) * 0.55,
+              vy: (Math.random() - 0.5) * 0.55,
+              r: 1.4 + Math.random() * 2.1,
+              hue: 22 + Math.random() * 22
+            });
+          }
+        }
+
+        if (isFinePointer) {
+          hero.addEventListener("pointermove", (e) => {
+            const rect = hero.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+            mouse.active = true;
+          });
+          hero.addEventListener("pointerleave", () => {
+            mouse.active = false;
+          });
+        }
+
+        if ("IntersectionObserver" in window) {
+          const io = new IntersectionObserver((entries) => {
+            isVisible = entries[0] ? entries[0].isIntersecting : true;
+          });
+          io.observe(hero);
+        }
+
+        function tick() {
+          if (isVisible && w > 0 && h > 0) {
+            ctx.clearRect(0, 0, w, h);
+            for (let i = 0; i < dots.length; i++) {
+              const p = dots[i];
+              if (mouse.active) {
+                const dx = mouse.x - p.x;
+                const dy = mouse.y - p.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 125 && dist > 1) {
+                  p.vx += (dx / dist) * 0.045;
+                  p.vy += (dy / dist) * 0.045;
+                }
+              }
+
+              p.vx *= 0.988;
+              p.vy *= 0.988;
+              p.x += p.vx;
+              p.y += p.vy;
+
+              if (p.x < 0) { p.x = 0; p.vx *= -1; }
+              if (p.x > w) { p.x = w; p.vx *= -1; }
+              if (p.y < 0) { p.y = 0; p.vy *= -1; }
+              if (p.y > h) { p.y = h; p.vy *= -1; }
+
+              const activePal = PALETTE_CONFIG[currentPalette] || PALETTE_CONFIG.sunset;
+              for (let j = i + 1; j < dots.length; j++) {
+                const q = dots[j];
+                const d = Math.hypot(p.x - q.x, p.y - q.y);
+                if (d < 95) {
+                  ctx.strokeStyle = `rgba(${activePal.rgb}, ${(1 - d / 95) * 0.24})`;
+                  ctx.lineWidth = 1;
+                  ctx.beginPath();
+                  ctx.moveTo(p.x, p.y);
+                  ctx.lineTo(q.x, q.y);
+                  ctx.stroke();
+                }
+              }
+
+              if (mouse.active) {
+                const md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+                if (md < 130) {
+                  ctx.strokeStyle = `rgba(${activePal.rgb}, ${(1 - md / 130) * 0.42})`;
+                  ctx.lineWidth = 1.1;
+                  ctx.beginPath();
+                  ctx.moveTo(p.x, p.y);
+                  ctx.lineTo(mouse.x, mouse.y);
+                  ctx.stroke();
+                }
+              }
+
+              const dotHue = (activePal.hueBase + (p.hue - 22) + 360) % 360;
+              const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
+              grad.addColorStop(0, `hsla(${dotHue}, 96%, 60%, 0.78)`);
+              grad.addColorStop(1, `hsla(${dotHue}, 96%, 60%, 0)`);
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          window.requestAnimationFrame(tick);
+        }
+
+        resize();
+        window.addEventListener("resize", resize);
+        window.requestAnimationFrame(tick);
+      }
 
       // Subtle mouse parallax cho mascot ở trang chủ
       const heroArt = hero.querySelector(".hero-art");
@@ -272,12 +537,430 @@
     });
   }
 
+  /* 6. Cursor Warm Aura & Click Sparkle Burst */
+  function spawnSparks(x, y, count) {
+    if (prefersReducedMotion) return;
+    const activePal = PALETTE_CONFIG[currentPalette] || PALETTE_CONFIG.sunset;
+    const colors = activePal.sparks;
+    const total = count || 9;
+    for (let i = 0; i < total; i++) {
+      const s = document.createElement("span");
+      s.className = "sc-spark";
+      const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.5;
+      const dist = 22 + Math.random() * 30;
+      s.style.left = x + "px";
+      s.style.top = y + "px";
+      s.style.background = colors[i % colors.length];
+      s.style.setProperty("--tx", (Math.cos(angle) * dist).toFixed(1) + "px");
+      s.style.setProperty("--ty", (Math.sin(angle) * dist).toFixed(1) + "px");
+      document.body.appendChild(s);
+      s.addEventListener("animationend", () => s.remove());
+    }
+  }
+
+  function initCursorAuraAndSparks() {
+    if (prefersReducedMotion) return;
+
+    if (isFinePointer) {
+      const aura = document.createElement("div");
+      aura.className = "sc-cursor-aura";
+      aura.setAttribute("aria-hidden", "true");
+      document.body.appendChild(aura);
+
+      let mx = -500;
+      let my = -500;
+      let ax = -500;
+      let ay = -500;
+
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+          if (!aura.classList.contains("is-active")) {
+            aura.classList.add("is-active");
+          }
+        },
+        { passive: true }
+      );
+
+      document.addEventListener("pointerleave", () => {
+        aura.classList.remove("is-active");
+      });
+
+      function animateAura() {
+        ax += (mx - ax) * 0.13;
+        ay += (my - ay) * 0.13;
+        aura.style.transform = `translate3d(${(ax - 130).toFixed(1)}px, ${(ay - 130).toFixed(1)}px, 0)`;
+        window.requestAnimationFrame(animateAura);
+      }
+      window.requestAnimationFrame(animateAura);
+    }
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest(
+        ".primary-button, .secondary-button, .join-button, .featured-all-link, .text-button"
+      );
+      if (!target || target.disabled) return;
+      spawnSparks(e.clientX, e.clientY, 9);
+      if (target.classList.contains("join-button")) {
+        launchConfetti(e.clientX, e.clientY, 26);
+      }
+    });
+  }
+
+  /* 7. Magnetic Buttons */
+  const MAGNETIC_SELECTORS =
+    ".primary-button, .secondary-button, .join-button, .featured-all-link";
+
+  function bindMagnetic(btn) {
+    if (btn.dataset.scMagInit === "1") return;
+    btn.dataset.scMagInit = "1";
+    btn.classList.add("sc-magnetic");
+
+    btn.addEventListener("pointermove", (e) => {
+      if (btn.disabled) return;
+      const rect = btn.getBoundingClientRect();
+      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
+      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    });
+
+    btn.addEventListener("pointerleave", () => {
+      btn.style.transform = "";
+    });
+  }
+
+  function attachMagneticToScope(root) {
+    if (prefersReducedMotion || !isFinePointer) return;
+    const scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll(MAGNETIC_SELECTORS).forEach(bindMagnetic);
+    if (
+      root &&
+      root.nodeType === 1 &&
+      root.matches &&
+      root.matches(MAGNETIC_SELECTORS)
+    ) {
+      bindMagnetic(root);
+    }
+  }
+
+  /* 8. 3D Glass Tilt Cards & Animated Border Beam */
+  const TILT_SELECTORS = [
+    ".home-link-card",
+    ".join-card",
+    ".event-card",
+    ".rule-card",
+    ".group-value"
+  ].join(",");
+
+  const BORDER_BEAM_SELECTORS = [
+    ".group-intro-panel",
+    ".home-link-card",
+    ".join-card",
+    ".event-card"
+  ].join(",");
+
+  function bindTiltCard(card) {
+    if (card.dataset.scTiltInit === "1") return;
+    if (
+      card.closest(".member-card") ||
+      card.closest(".home-feature-card") ||
+      card.closest(".modal-backdrop")
+    ) {
+      return;
+    }
+
+    card.dataset.scTiltInit = "1";
+    card.classList.add("sc-tilt-card");
+
+    if (!card.querySelector(".sc-tilt-glare")) {
+      const glare = document.createElement("div");
+      glare.className = "sc-tilt-glare";
+      glare.setAttribute("aria-hidden", "true");
+      card.appendChild(glare);
+    }
+
+    card.addEventListener("pointermove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rx = (0.5 - py) * 7.5;
+      const ry = (px - 0.5) * 9;
+      card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+      card.style.setProperty("--sc-gx", (px * 100).toFixed(1) + "%");
+      card.style.setProperty("--sc-gy", (py * 100).toFixed(1) + "%");
+    });
+
+    card.addEventListener("pointerleave", () => {
+      card.style.transform = "";
+    });
+  }
+
+  function attachProCardsToScope(root) {
+    if (prefersReducedMotion) return;
+    const scope = root && root.querySelectorAll ? root : document;
+
+    if (isFinePointer) {
+      scope.querySelectorAll(TILT_SELECTORS).forEach(bindTiltCard);
+      if (
+        root &&
+        root.nodeType === 1 &&
+        root.matches &&
+        root.matches(TILT_SELECTORS)
+      ) {
+        bindTiltCard(root);
+      }
+    }
+
+    scope.querySelectorAll(BORDER_BEAM_SELECTORS).forEach((el) => {
+      if (el.closest(".member-card") || el.closest(".modal-backdrop")) return;
+      el.classList.add("sc-border-beam");
+    });
+    if (
+      root &&
+      root.nodeType === 1 &&
+      root.matches &&
+      root.matches(BORDER_BEAM_SELECTORS) &&
+      !root.closest(".member-card")
+    ) {
+      root.classList.add("sc-border-beam");
+    }
+  }
+
+  /* 9. Fluid Sliding Sidebar Hover Pill */
+  function initSidebarFluidPill() {
+    if (prefersReducedMotion || !isFinePointer) return;
+    const navMenu = document.querySelector(".nav-menu");
+    if (!navMenu || navMenu.querySelector(".sc-nav-hover-pill")) return;
+
+    const pill = document.createElement("div");
+    pill.className = "sc-nav-hover-pill";
+    pill.setAttribute("aria-hidden", "true");
+    navMenu.insertBefore(pill, navMenu.firstChild);
+    navMenu.classList.add("sc-has-pill");
+
+    const items = navMenu.querySelectorAll(".nav-item");
+    items.forEach((item) => {
+      item.addEventListener("pointerenter", () => {
+        if (item.classList.contains("active")) {
+          pill.style.opacity = "0";
+          return;
+        }
+        pill.style.height = item.offsetHeight + "px";
+        pill.style.transform = `translateY(${item.offsetTop}px)`;
+        pill.style.opacity = "1";
+      });
+    });
+
+    navMenu.addEventListener("pointerleave", () => {
+      pill.style.opacity = "0";
+    });
+  }
+
+  /* 10. Kinetic Scramble Hover on Section Kickers */
+  function initKineticKickers() {
+    if (prefersReducedMotion || !isFinePointer) return;
+    const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789✦★";
+    const kickers = document.querySelectorAll(".section-kicker, .intro-label");
+
+    kickers.forEach((el) => {
+      if (el.dataset.scScrambleInit === "1") return;
+      el.dataset.scScrambleInit = "1";
+      const original = el.textContent;
+      if (!original || original.length > 60) return;
+
+      let timer = null;
+      el.addEventListener("pointerenter", () => {
+        let iter = 0;
+        clearInterval(timer);
+        timer = setInterval(() => {
+          el.textContent = original
+            .split("")
+            .map((ch, idx) => {
+              if (ch === " " || ch === "·") return ch;
+              if (idx < iter) return original[idx];
+              return charset[Math.floor(Math.random() * charset.length)];
+            })
+            .join("");
+          iter += 0.9;
+          if (iter >= original.length) {
+            el.textContent = original;
+            clearInterval(timer);
+          }
+        }, 24);
+      });
+    });
+  }
+
+  /* 11. Smooth Page Transition Curtain */
+  function initPageTransitions() {
+    if (prefersReducedMotion) return;
+
+    const curtain = document.createElement("div");
+    curtain.className = "sc-page-curtain";
+    curtain.setAttribute("aria-hidden", "true");
+    document.body.appendChild(curtain);
+
+    window.addEventListener("pageshow", () => {
+      curtain.classList.remove("is-leaving");
+    });
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("a[href]");
+      if (!link) return;
+      if (
+        e.defaultPrevented ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey ||
+        link.target === "_blank" ||
+        link.hasAttribute("download")
+      ) {
+        return;
+      }
+
+      const rawHref = link.getAttribute("href");
+      if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("javascript:")) {
+        return;
+      }
+
+      let targetUrl;
+      try {
+        targetUrl = new URL(link.href, window.location.href);
+      } catch {
+        return;
+      }
+
+      if (targetUrl.origin !== window.location.origin) return;
+      if (
+        targetUrl.pathname === window.location.pathname &&
+        targetUrl.search === window.location.search
+      ) {
+        return;
+      }
+
+      e.preventDefault();
+      curtain.classList.add("is-leaving");
+      setTimeout(() => {
+        window.location.href = targetUrl.href;
+      }, 170);
+    });
+  }
+
+  /* 12. Physics Confetti & Glassmorphic Toast Helper (window.steamCamFX) */
+  function launchConfetti(x, y, count) {
+    if (prefersReducedMotion) return;
+    const palette = ["#f97316", "#fbbf24", "#fb923c", "#f43f5e", "#34d399", "#fde047"];
+    const total = count || 34;
+
+    for (let i = 0; i < total; i++) {
+      const c = document.createElement("span");
+      c.className = "sc-confetti-piece";
+      c.style.background = palette[i % palette.length];
+      c.style.left = x + "px";
+      c.style.top = y + "px";
+      document.body.appendChild(c);
+
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.0;
+      const speed = 4.5 + Math.random() * 8.5;
+      let vx = Math.cos(angle) * speed;
+      let vy = Math.sin(angle) * speed - 1.5;
+      let px = 0;
+      let py = 0;
+      let rot = Math.random() * 360;
+      const vrot = (Math.random() - 0.5) * 16;
+      let opacity = 1;
+
+      const step = () => {
+        vy += 0.3;
+        vx *= 0.985;
+        px += vx;
+        py += vy;
+        rot += vrot;
+        opacity -= 0.015;
+        c.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${rot.toFixed(0)}deg)`;
+        c.style.opacity = String(Math.max(0, opacity));
+        if (opacity > 0) {
+          window.requestAnimationFrame(step);
+        } else {
+          c.remove();
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+  }
+
+  let toastStack = null;
+  function showToast(title, desc, icon) {
+    if (!toastStack) {
+      toastStack = document.createElement("div");
+      toastStack.className = "sc-toast-stack";
+      document.body.appendChild(toastStack);
+    }
+
+    const el = document.createElement("div");
+    el.className = "sc-toast";
+    const iconEl = document.createElement("div");
+    iconEl.className = "sc-toast-icon";
+    iconEl.textContent = icon || "✦";
+
+    const bodyEl = document.createElement("div");
+    bodyEl.className = "sc-toast-body";
+
+    const titleEl = document.createElement("div");
+    titleEl.className = "sc-toast-title";
+    titleEl.textContent = title || "";
+    bodyEl.appendChild(titleEl);
+
+    if (desc) {
+      const descEl = document.createElement("div");
+      descEl.className = "sc-toast-desc";
+      descEl.textContent = desc;
+      bodyEl.appendChild(descEl);
+    }
+
+    el.appendChild(iconEl);
+    el.appendChild(bodyEl);
+    toastStack.appendChild(el);
+
+    setTimeout(() => {
+      el.classList.add("is-leaving");
+      el.addEventListener("animationend", () => el.remove());
+    }, 3000);
+  }
+
+  window.steamCamFX = {
+    confetti: launchConfetti,
+    toast: showToast,
+    sparks: spawnSparks,
+    setPalette: (name) => applyPalette(name, true)
+  };
+
+  function initMobileMenu() {
+    const toggle = document.querySelector(".mobile-menu");
+    const sidebar = document.querySelector(".sidebar");
+    if (!toggle || !sidebar || toggle.dataset.scMenuInit === "1") return;
+    toggle.dataset.scMenuInit = "1";
+    toggle.addEventListener("click", () => sidebar.classList.toggle("open"));
+  }
+
   function boot() {
+    initMobileMenu();
+    initArtisticBackground();
+    initPaletteDock();
     initScrollChrome();
     initScrollReveal();
     initButtonRipples();
     attachSpotlightToScope(document);
     initHeroEffects();
+    initCursorAuraAndSparks();
+    attachMagneticToScope(document);
+    attachProCardsToScope(document);
+    initSidebarFluidPill();
+    initKineticKickers();
+    initPageTransitions();
   }
 
   if (document.readyState === "loading") {

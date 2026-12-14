@@ -6,10 +6,10 @@
     <title>Thông báo - steamCam</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/chung.css?v=20261204-ui">
-    <link rel="stylesheet" href="../css/thong_bao.css?v=20261207-full-bg">
-    <link rel="stylesheet" href="../css/effects.css?v=20261212-fx">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Sriracha&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/chung.css?v=20261214-font12">
+    <link rel="stylesheet" href="../css/thong_bao.css?v=20261214-hero-v2">
+    <link rel="stylesheet" href="../css/effects.css?v=20261214-font12">
   </head>
   <body class="notification-body">
     <div class="app">
@@ -65,13 +65,10 @@
         <div class="content">
           <section class="notification-page-heading">
             <div class="notification-heading-copy">
-              <span class="section-kicker">TRUNG TÂM THÔNG BÁO</span>
-              <h2>Thông báo gần đây</h2>
+              <span class="hero-badge">TRUNG TÂM THÔNG BÁO</span>
+              <h2>Thông báo <span>gần đây</span></h2>
               <p>Theo dõi mọi cập nhật mới nhất về thành viên, quy định và sự kiện từ cộng đồng.</p>
               <span class="notification-count" id="notificationCount" aria-live="polite" hidden></span>
-            </div>
-            <div class="notification-banner-art" aria-hidden="true">
-              <img src="../img/thong_bao.png" alt="">
             </div>
           </section>
 
@@ -130,15 +127,10 @@
         </div>
       </main>
     </div>
-    <script>
-      document.querySelector(".mobile-menu").addEventListener("click", function () {
-        document.querySelector(".sidebar").classList.toggle("open");
-      });
-    </script>
     <script src="../js/api-client.js"></script>
     <script src="../js/profile.js"></script>
     <script src="../js/notifications-api.js"></script>
     <script src="../js/thong_bao.js"></script>
-    <script src="../js/effects.js?v=20261212-fx"></script>
+    <script src="../js/effects.js?v=20261214-menu"></script>
   </body>
 </html>

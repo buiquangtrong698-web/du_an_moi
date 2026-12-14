@@ -6,10 +6,10 @@
     <title>Tài khoản - steamCam</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/chung.css?v=20261204-ui">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Sriracha&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/chung.css?v=20261214-font12">
     <link rel="stylesheet" href="../css/tai_khoan.css?v=20261212-redesign">
-    <link rel="stylesheet" href="../css/effects.css?v=20261212-podium2">
+    <link rel="stylesheet" href="../css/effects.css?v=20261214-font12">
   </head>
   <body>
     <div class="app">
@@ -215,133 +215,10 @@
       </div>
     </div>
     <div class="toast" id="toast">Đã lưu thay đổi</div>
-    <script src="../js/api-client.js?v=20261127-profile-introduction"></script>
+    <script src="../js/api-client.js"></script>
     <script src="../js/confirm-dialog.js"></script>
-    <script src="../js/profile.js?v=20261127-profile-introduction"></script>
-    <script>
-    document.querySelector(".mobile-menu").addEventListener("click", function () {
-      document.querySelector(".sidebar").classList.toggle("open");
-    });
-
-    var editModal = document.getElementById("editModal");
-    var selectedAvatar = window.SteamCamProfile.defaultAvatar;
-    var avatarReadPending = false;
-    var avatarReadToken = 0;
-    var toastTimer;
-    function showToast(message) {
-      var toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2600);
-    }
-    function closeModal() {
-      editModal.classList.remove("open");
-      editModal.setAttribute("aria-hidden", "true");
-      document.getElementById("editButton").focus();
-    }
-    document.getElementById("editButton").addEventListener("click", function () {
-      var profile = window.SteamCamProfile.get();
-      document.getElementById("editFullName").value = profile ? profile.fullName : document.getElementById("fullName").textContent;
-      document.getElementById("editNickname").value = profile ? profile.nickname : document.getElementById("nickname").textContent;
-      document.getElementById("editIntroduction").value = profile ? profile.introduction || "" : "";
-      avatarReadToken++;
-      avatarReadPending = false;
-      selectedAvatar = profile && profile.avatar ? profile.avatar : window.SteamCamProfile.defaultAvatar;
-      document.getElementById("editAvatarPreview").src = selectedAvatar;
-      document.getElementById("editAvatarInput").value = "";
-      editModal.classList.add("open"); editModal.setAttribute("aria-hidden", "false");
-    });
-    document.getElementById("editAvatarInput").addEventListener("change", function (event) {
-      var input = event.currentTarget;
-      var file = input.files[0];
-      var readToken = ++avatarReadToken;
-      avatarReadPending = false;
-      if (!file) return;
-      if (!file.type.startsWith("image/")) {
-        input.value = "";
-        showToast("Vui lòng chọn một tệp hình ảnh.");
-        return;
-      }
-      if (file.size > 1572864) {
-        input.value = "";
-        showToast("Ảnh đại diện cần có dung lượng tối đa 1,5 MB.");
-        return;
-      }
-
-      avatarReadPending = true;
-      var reader = new FileReader();
-      reader.onload = function () {
-        if (readToken !== avatarReadToken) return;
-        avatarReadPending = false;
-        if (typeof reader.result !== "string") {
-          showToast("Không thể đọc ảnh này. Hãy thử chọn ảnh khác.");
-          return;
-        }
-        selectedAvatar = reader.result;
-        document.getElementById("editAvatarPreview").src = selectedAvatar;
-      };
-      reader.onerror = function () {
-        if (readToken !== avatarReadToken) return;
-        avatarReadPending = false;
-        input.value = "";
-        showToast("Không thể đọc ảnh này. Hãy thử chọn ảnh khác.");
-      };
-      reader.readAsDataURL(file);
-    });
-    document.getElementById("closeModal").addEventListener("click", closeModal);
-    document.getElementById("cancelModal").addEventListener("click", closeModal);
-    document.getElementById("editForm").addEventListener("submit", async function (event) {
-      event.preventDefault();
-      if (avatarReadPending) {
-        showToast("Ảnh vẫn đang được tải. Vui lòng đợi một chút.");
-        return;
-      }
-      var oldProfile = window.SteamCamProfile.get() || {};
-      var profile = {
-        fullName: document.getElementById("editFullName").value.trim(),
-        nickname: document.getElementById("editNickname").value.trim(),
-        username: oldProfile.username || "nguyenminh",
-        role: oldProfile.role || "user",
-        avatar: selectedAvatar,
-        email: oldProfile.email || "",
-        introduction: document.getElementById("editIntroduction").value.trim()
-      };
-      if (!profile.fullName || !profile.nickname) {
-        showToast("Vui lòng nhập họ tên và biệt danh.");
-        return;
-      }
-      try {
-        profile = await window.SteamCamProfile.save(profile);
-      } catch (error) {
-        showToast(error.message);
-        return;
-      }
-      closeModal();
-      showToast("Đã lưu thay đổi");
-    });
-
-    document.getElementById("logoutButton").addEventListener("click", async function () {
-      var message = "Bạn có chắc muốn đăng xuất khỏi tài khoản không?";
-      var confirmed = window.SteamCamConfirm && window.SteamCamConfirm.ask
-        ? await window.SteamCamConfirm.ask({
-          title: "Xác nhận đăng xuất?",
-          message: message,
-          confirmLabel: "Đăng xuất"
-        })
-        : window.confirm(message);
-      if (!confirmed) return;
-
-      try {
-        await window.SteamCamAPI.request("/auth/logout", { method: "POST" });
-      } catch (error) {
-        showToast(error.message);
-      } finally {
-        window.SteamCamAPI.clearSession();
-        window.location.href = "dang_nhap.html";
-      }
-    });
-  </script>
-  <script src="../js/effects.js?v=20261212-fx"></script>
+    <script src="../js/profile.js"></script>
+    <script src="../js/tai_khoan.js"></script>
+    <script src="../js/effects.js?v=20261214-menu"></script>
   </body>
 </html>

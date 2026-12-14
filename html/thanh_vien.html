@@ -6,11 +6,10 @@
     <title>Thành viên - steamCam</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/chung.css?v=20261204-ui">
-    <link rel="stylesheet" href="../css/thanh_vien.css?v=20261204-ui">
-    <link rel="stylesheet" href="../css/member-cards.css?v=20261212-12">
-    <link rel="stylesheet" href="../css/effects.css?v=20261212-fx">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Sriracha&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/chung.css?v=20261214-font12">
+    <link rel="stylesheet" href="../css/member-cards.css?v=20261214-search">
+    <link rel="stylesheet" href="../css/effects.css?v=20261214-font12">
   </head>
   <body>
     <div class="app">
@@ -45,6 +44,11 @@
                   <span class="showcase-brand-caption">THẺ THÀNH VIÊN 3D</span>
                 </div>
               </div>
+              <label class="showcase-search" aria-label="Tìm kiếm thành viên">
+                <svg class="showcase-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+                <input id="memberSearchInput" type="search" placeholder="Tìm tên, biệt danh, chức vụ, #mã..." autocomplete="off">
+                <button id="clearMemberSearch" class="showcase-search-clear" type="button" aria-label="Xóa tìm kiếm" hidden>×</button>
+              </label>
               <div class="showcase-navigation">
                 <span id="showcaseCounter" class="showcase-counter" aria-live="polite">0 / 0</span>
                 <button class="showcase-icon-button" id="previousMember" type="button" aria-label="Thành viên trước" title="Thành viên trước (←)">
@@ -122,6 +126,7 @@
                         <strong id="cardBackName">steamCam</strong>
                         <span class="back-divider"></span>
                         <p>Kết nối, chia sẻ<br>và cùng nhau phát triển.</p>
+                        <div class="back-meta-row"><span>OFFICIAL PASS</span><span>·</span><span>2026</span></div>
                         <span class="back-serial" id="cardBackIndex">MEMBER • #---</span>
                         <span class="back-stars" aria-hidden="true">✦　✧　✦</span>
                       </article>
@@ -205,11 +210,10 @@
         </div>
       </main>
     </div>
-    <script>document.querySelector(".mobile-menu").addEventListener("click",()=>document.querySelector(".sidebar").classList.toggle("open"));</script>
     <script src="../js/api-client.js"></script>
     <script src="../js/confirm-dialog.js"></script>
-    <script src="../js/member-cards.js?v=20261212-11"></script>
+    <script src="../js/member-cards.js?v=20261214-search"></script>
     <script src="../js/profile.js"></script>
-    <script src="../js/effects.js?v=20261212-fx"></script>
+    <script src="../js/effects.js?v=20261214-menu"></script>
   </body>
 </html>

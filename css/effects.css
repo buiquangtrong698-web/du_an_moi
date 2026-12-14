@@ -1,9 +1,151 @@
 /* ==========================================================================
-   steamCam Motion & Micro-Interaction Effects
-   Tông cam-kem ấm áp, mượt mà (60fps), tôn trọng prefers-reduced-motion.
+   steamCam Pro Motion, Visual Palettes & Artistic Background
+   3 bảng màu tổng thể (Hoàng Hôn Kem Sữa / Ngọc Trai Pastel / Đêm Hoàng Hôn),
+   nền Aurora + chấm lưới nghệ thuật, giữ nguyên thiết kế phần Thành viên.
    ========================================================================== */
 
+:root {
+  --sc-accent: #f97316;
+  --sc-accent-light: #fb923c;
+  --sc-accent-dark: #c84b0a;
+  --sc-accent-gold: #fbbf24;
+  --sc-accent-soft: #fff0e0;
+  --sc-accent-rgb: 249, 115, 22;
+  --sc-orb-1: rgba(255, 168, 92, 0.34);
+  --sc-orb-2: rgba(255, 120, 148, 0.22);
+  --sc-orb-3: rgba(253, 210, 114, 0.3);
+  --sc-grid-dot: rgba(224, 118, 42, 0.085);
+}
+
+html[data-sc-palette="ivory"] {
+  --surface: #f7f8fc;
+  --surface-card: #ffffff;
+  --surface-cream: #f4f6fb;
+  --ink: #18181b;
+  --ink-soft: #52525b;
+  --muted: #71717a;
+  --line: rgba(203, 213, 225, 0.72);
+  --line-soft: rgba(226, 232, 240, 0.7);
+  --sc-accent: #f97316;
+  --sc-accent-light: #fb923c;
+  --sc-accent-dark: #e11d48;
+  --sc-accent-gold: #f59e0b;
+  --sc-accent-soft: #fff2e8;
+  --sc-accent-rgb: 249, 115, 22;
+  --sc-orb-1: rgba(255, 178, 122, 0.3);
+  --sc-orb-2: rgba(167, 139, 250, 0.24);
+  --sc-orb-3: rgba(96, 165, 250, 0.22);
+  --sc-grid-dot: rgba(100, 116, 139, 0.09);
+}
+
+html[data-sc-palette="midnight"] {
+  --ink: #fff8f1;
+  --ink-soft: #cbb5a4;
+  --muted: #8f7766;
+  --line: rgba(255, 196, 148, 0.14);
+  --line-soft: rgba(255, 196, 148, 0.08);
+  --surface: #0d0907;
+  --surface-card: #1c140f;
+  --surface-cream: #241913;
+  --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 16px 36px -8px rgba(0, 0, 0, 0.52);
+  --shadow-lg: 0 24px 54px -12px rgba(0, 0, 0, 0.68);
+  --sc-accent: #fb923c;
+  --sc-accent-light: #fdba74;
+  --sc-accent-dark: #f97316;
+  --sc-accent-gold: #fde047;
+  --sc-accent-soft: rgba(249, 115, 22, 0.18);
+  --sc-accent-rgb: 251, 146, 60;
+  --sc-orb-1: rgba(249, 115, 22, 0.24);
+  --sc-orb-2: rgba(244, 63, 94, 0.16);
+  --sc-orb-3: rgba(245, 158, 11, 0.16);
+  --sc-grid-dot: rgba(255, 185, 128, 0.065);
+}
+
+/* 0. Layered Artistic Background (Aurora Orbs + Dot Grid) */
+.app {
+  position: relative;
+  z-index: 1;
+}
+
+.sc-bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sc-bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(78px);
+  transition: background 0.5s ease;
+  animation: scOrbFloat 15s ease-in-out infinite alternate;
+}
+
+.sc-bg-orb-1 {
+  width: 520px;
+  height: 520px;
+  top: -150px;
+  left: -90px;
+  background: var(--sc-orb-1);
+}
+
+.sc-bg-orb-2 {
+  width: 480px;
+  height: 480px;
+  top: 10%;
+  right: -130px;
+  background: var(--sc-orb-2);
+  animation-delay: -5s;
+  animation-duration: 18s;
+}
+
+.sc-bg-orb-3 {
+  width: 460px;
+  height: 460px;
+  bottom: -150px;
+  left: 34%;
+  background: var(--sc-orb-3);
+  animation-delay: -9s;
+  animation-duration: 16s;
+}
+
+@keyframes scOrbFloat {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(30px, -22px) scale(1.08);
+  }
+  100% {
+    transform: translate(-22px, 26px) scale(0.95);
+  }
+}
+
+.sc-bg-dot-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--sc-grid-dot) 1.3px, transparent 1.3px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 85% 75% at 55% 25%, #000 35%, transparent 100%);
+}
+
 /* 1. Top Scroll Progress Bar */
+.brand,
+.topbar h1,
+.hero h2,
+.event-hero h2,
+.community-hero h2,
+.notification-page-heading h2,
+.rules-page-heading h2,
+.profile-title-line h2,
+.modal-heading h2 {
+  font-family: "Sriracha", var(--font-display, "Nunito", sans-serif);
+  font-weight: 400;
+  letter-spacing: 0;
+}
 .sc-scroll-progress {
   position: fixed;
   top: 0;
@@ -18,8 +160,13 @@
 .sc-scroll-progress-bar {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #fdba74 0%, #f97316 55%, #ea580c 100%);
-  box-shadow: 0 0 10px rgba(249, 115, 22, 0.5);
+  background: linear-gradient(
+    90deg,
+    var(--sc-accent-gold) 0%,
+    var(--sc-accent) 55%,
+    var(--sc-accent-dark) 100%
+  );
+  box-shadow: 0 0 12px rgba(var(--sc-accent-rgb), 0.55);
   border-radius: 0 999px 999px 0;
   transition: width 0.08s linear;
 }
@@ -139,7 +286,7 @@
   border-radius: inherit;
   background: radial-gradient(
     320px circle at var(--sc-mx) var(--sc-my),
-    rgba(249, 115, 22, 0.11),
+    rgba(var(--sc-accent-rgb), 0.12),
     transparent 65%
   );
   opacity: 0;
@@ -332,7 +479,688 @@
   }
 }
 
-/* 9. Respect Reduced Motion */
+/* 9. Pro Effects: Cursor Warm Aura & Click Sparkles */
+.sc-cursor-aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9990;
+  background: radial-gradient(
+    circle,
+    rgba(var(--sc-accent-rgb), 0.14) 0%,
+    rgba(var(--sc-accent-rgb), 0.05) 42%,
+    transparent 72%
+  );
+  transform: translate3d(-500px, -500px, 0);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  will-change: transform;
+}
+
+.sc-cursor-aura.is-active {
+  opacity: 1;
+}
+
+.sc-spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9995;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  animation: scSparkFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scSparkFly {
+  0% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0);
+    opacity: 0;
+  }
+}
+
+/* 10. Pro Effects: Magnetic Buttons */
+.sc-magnetic {
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease,
+    background 0.2s ease;
+  will-change: transform;
+}
+
+/* 11. Pro Effects: Gradient Shimmer Headline & Live Radar Dot */
+.hero h2 span,
+.event-hero h2 span,
+.community-hero h2 span {
+  background: linear-gradient(
+    90deg,
+    var(--sc-accent-dark) 0%,
+    var(--sc-accent) 26%,
+    var(--sc-accent-gold) 50%,
+    var(--sc-accent) 74%,
+    var(--sc-accent-dark) 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: scTextShimmer 4.5s linear infinite;
+}
+
+@keyframes scTextShimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+.hero-badge::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sc-accent);
+  box-shadow: 0 0 0 0 rgba(var(--sc-accent-rgb), 0.6);
+  animation: scBadgeRadar 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes scBadgeRadar {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--sc-accent-rgb), 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(var(--sc-accent-rgb), 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--sc-accent-rgb), 0);
+  }
+}
+
+/* 12. Pro Effects: Interactive Hero Canvas Fireflies & X-Ray Spotlight Grid */
+.sc-fireflies-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.sc-xray-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(rgba(var(--sc-accent-rgb), 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--sc-accent-rgb), 0.22) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  mask-image: radial-gradient(
+    200px circle at var(--sc-hx, 50%) var(--sc-hy, 50%),
+    #000 0%,
+    transparent 74%
+  );
+}
+
+.hero:hover .sc-xray-grid,
+.event-hero:hover .sc-xray-grid,
+.community-hero:hover .sc-xray-grid {
+  opacity: 1;
+}
+
+/* 13. Pro Effects: 3D Glass Tilt & Specular Glare */
+.sc-tilt-card {
+  transform-style: preserve-3d;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.25s ease;
+  will-change: transform;
+}
+
+.sc-tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    280px circle at var(--sc-gx, 50%) var(--sc-gy, 50%),
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 237, 213, 0.18) 38%,
+    transparent 70%
+  );
+}
+
+.sc-tilt-card:hover .sc-tilt-glare {
+  opacity: 1;
+}
+
+/* 14. Pro Effects: Animated Flowing Border Glow (Border Beam) */
+.sc-border-beam {
+  position: relative;
+}
+
+.sc-border-beam::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    125deg,
+    rgba(var(--sc-accent-rgb), 0.16) 0%,
+    var(--sc-accent-light) 25%,
+    var(--sc-accent) 50%,
+    var(--sc-accent-gold) 75%,
+    rgba(var(--sc-accent-rgb), 0.16) 100%
+  );
+  background-size: 260% 260%;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.35s ease;
+  animation: scBorderFlow 3.4s ease-in-out infinite;
+}
+
+.sc-border-beam:hover::before {
+  opacity: 1;
+}
+
+@keyframes scBorderFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* 15. Pro Effects: Fluid Sliding Sidebar Hover Pill */
+.nav-menu {
+  position: relative;
+}
+
+.sc-nav-hover-pill {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--sc-accent-rgb), 0.1) 0%,
+    rgba(var(--sc-accent-rgb), 0.18) 100%
+  );
+  border: 1px solid rgba(var(--sc-accent-rgb), 0.25);
+  box-shadow: 0 8px 18px rgba(var(--sc-accent-rgb), 0.12);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.38, 0.64, 1),
+    height 0.22s ease,
+    opacity 0.2s ease;
+}
+
+.nav-menu.sc-has-pill .nav-item {
+  position: relative;
+  z-index: 1;
+}
+
+.nav-menu.sc-has-pill .nav-item:not(.active):hover {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* 16. Pro Effects: Smooth Page Transition Curtain */
+.sc-page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 249, 242, 0.96) 0%,
+    rgba(253, 240, 226, 0.98) 100%
+  );
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sc-page-curtain.is-leaving {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 17. Pro Effects: Physics Confetti & Glassmorphic Toast Stack */
+.sc-confetti-piece {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  width: 8px;
+  height: 11px;
+  border-radius: 2px;
+  will-change: transform, opacity;
+}
+
+.sc-toast-stack {
+  position: fixed;
+  right: 22px;
+  bottom: 80px;
+  z-index: 9992;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.sc-toast {
+  pointer-events: auto;
+  background: rgba(255, 253, 251, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid #f2d4b7;
+  box-shadow: 0 16px 34px rgba(135, 68, 24, 0.16);
+  border-radius: 16px;
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 240px;
+  max-width: 330px;
+  color: var(--ink, #382317);
+  animation: scToastIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.sc-toast.is-leaving {
+  animation: scToastOut 0.26s ease forwards;
+}
+
+.sc-toast-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: #fff0e0;
+  color: var(--orange-dark, #c84b0a);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.sc-toast-body {
+  min-width: 0;
+}
+
+.sc-toast-title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.sc-toast-desc {
+  font-size: 12px;
+  color: var(--ink-soft, #5c4335);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+@keyframes scToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes scToastOut {
+  to {
+    opacity: 0;
+    transform: translateX(28px) scale(0.95);
+  }
+}
+
+/* 18. Glassmorphic Polish across Light Palettes (Sunset & Ivory) */
+body {
+  background: var(--surface, #fffaf4);
+  transition: background 0.45s ease, color 0.35s ease;
+}
+
+.sidebar {
+  background: rgba(255, 252, 248, 0.78);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+.topbar {
+  background: rgba(255, 251, 246, 0.74);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+.group-intro-panel,
+.home-link-card,
+.join-card,
+.rule-card,
+.event-toolbar-card,
+.event-card,
+.notification-card,
+.notif-card,
+.profile-card,
+.account-info,
+.bio-card,
+.session-card,
+.account-card {
+  backdrop-filter: blur(16px);
+}
+
+html[data-sc-palette="ivory"] .sidebar {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+html[data-sc-palette="ivory"] .topbar {
+  background: rgba(255, 255, 255, 0.76);
+}
+
+html[data-sc-palette="ivory"] .hero,
+html[data-sc-palette="ivory"] .event-hero,
+html[data-sc-palette="ivory"] .community-hero {
+  background-color: #ffffff;
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 245, 236, 0.88) 55%,
+    rgba(241, 237, 255, 0.88) 100%
+  );
+  border-color: rgba(203, 213, 225, 0.75);
+}
+
+/* 19. Topbar Single Dropdown Palette Menu */
+.sc-palette-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.sc-palette-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #f0dfd0);
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--ink, #382317);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 6px 18px rgba(135, 68, 24, 0.08);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sc-palette-trigger:hover {
+  transform: translateY(-1px);
+  border-color: rgba(var(--sc-accent-rgb), 0.42);
+  box-shadow: 0 10px 22px rgba(var(--sc-accent-rgb), 0.14);
+}
+
+.sc-palette-chevron {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+  transition: transform 0.22s ease;
+}
+
+.sc-palette-menu.is-open .sc-palette-chevron {
+  transform: rotate(180deg);
+}
+
+.sc-palette-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid var(--line, #f0dfd0);
+  background: rgba(255, 253, 251, 0.94);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 20px 44px -10px rgba(92, 45, 20, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 60;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sc-palette-menu.is-open .sc-palette-dropdown {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.sc-palette-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft, #5c4335);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.sc-palette-option:hover {
+  background: rgba(var(--sc-accent-rgb), 0.1);
+  color: var(--ink, #382317);
+}
+
+.sc-palette-option.is-active {
+  background: linear-gradient(135deg, rgba(var(--sc-accent-rgb), 0.14), rgba(var(--sc-accent-rgb), 0.08));
+  border-color: rgba(var(--sc-accent-rgb), 0.28);
+  color: var(--sc-accent-dark, #c84b0a);
+}
+
+.sc-palette-check {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 900;
+  opacity: 0;
+}
+
+.sc-palette-option.is-active .sc-palette-check {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .sc-palette-trigger-label {
+    display: none;
+  }
+
+  .sc-palette-trigger {
+    padding: 0 10px;
+    height: 36px;
+  }
+}
+
+/* 20. Palette 3: Đêm Hoàng Hôn (Midnight Amber Luxury — giữ nguyên phần Thành viên) */
+html[data-sc-palette="midnight"] body {
+  background: #0d0907;
+  color: #fff8f1;
+}
+
+html[data-sc-palette="midnight"] .sidebar {
+  background: rgba(20, 14, 11, 0.84);
+  border-right-color: var(--line);
+  box-shadow: 8px 0 36px rgba(0, 0, 0, 0.5);
+}
+
+html[data-sc-palette="midnight"] .brand-mark {
+  background: linear-gradient(145deg, #2b1d15, #1e140e);
+  border-color: rgba(var(--sc-accent-rgb), 0.35);
+  box-shadow: 0 6px 18px rgba(var(--sc-accent-rgb), 0.22);
+}
+
+html[data-sc-palette="midnight"] .topbar {
+  background: rgba(18, 12, 9, 0.8);
+  border-bottom-color: var(--line);
+}
+
+html[data-sc-palette="midnight"] .sidebar-user,
+html[data-sc-palette="midnight"] .mobile-menu,
+html[data-sc-palette="midnight"] .secondary-button,
+html[data-sc-palette="midnight"] .hero-secondary-btn,
+html[data-sc-palette="midnight"] .sc-palette-trigger {
+  background: rgba(30, 21, 16, 0.86);
+  border-color: var(--line);
+  color: #fff8f1;
+}
+
+html[data-sc-palette="midnight"] .sc-palette-dropdown {
+  background: rgba(26, 18, 13, 0.95);
+  border-color: var(--line);
+  box-shadow: 0 22px 48px -10px rgba(0, 0, 0, 0.72);
+}
+
+html[data-sc-palette="midnight"] .sc-palette-option {
+  color: #cbb5a4;
+}
+
+html[data-sc-palette="midnight"] .sc-palette-option:hover {
+  color: #fff8f1;
+}
+
+html[data-sc-palette="midnight"] .sc-palette-option.is-active {
+  color: var(--sc-accent-light);
+}
+
+html[data-sc-palette="midnight"] .hero,
+html[data-sc-palette="midnight"] .event-hero,
+html[data-sc-palette="midnight"] .community-hero {
+  background-color: #1c130e;
+  background-image: linear-gradient(
+    135deg,
+    rgba(38, 22, 13, 0.92) 0%,
+    rgba(22, 14, 10, 0.92) 55%,
+    rgba(52, 24, 15, 0.86) 100%
+  );
+  border-color: rgba(var(--sc-accent-rgb), 0.28);
+  box-shadow:
+    0 22px 48px -12px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 220, 190, 0.1);
+}
+
+html[data-sc-palette="midnight"] .hero p,
+html[data-sc-palette="midnight"] .event-hero p,
+html[data-sc-palette="midnight"] .community-hero p,
+html[data-sc-palette="midnight"] .group-intro-copy p,
+html[data-sc-palette="midnight"] .home-link-copy p {
+  color: #cbb5a4;
+}
+
+html[data-sc-palette="midnight"] .hero-badge {
+  background: rgba(var(--sc-accent-rgb), 0.18);
+  border-color: rgba(var(--sc-accent-rgb), 0.38);
+  color: var(--sc-accent-light);
+}
+
+html[data-sc-palette="midnight"] .section-kicker,
+html[data-sc-palette="midnight"] .intro-label,
+html[data-sc-palette="midnight"] .featured-all-link,
+html[data-sc-palette="midnight"] .text-button,
+html[data-sc-palette="midnight"] .brand > span:last-child span {
+  color: var(--sc-accent-light);
+}
+
+html[data-sc-palette="midnight"] .group-intro-panel,
+html[data-sc-palette="midnight"] .group-value,
+html[data-sc-palette="midnight"] .home-link-card,
+html[data-sc-palette="midnight"] .join-card,
+html[data-sc-palette="midnight"] .rule-card,
+html[data-sc-palette="midnight"] .event-toolbar-card,
+html[data-sc-palette="midnight"] .event-card,
+html[data-sc-palette="midnight"] .notification-card,
+html[data-sc-palette="midnight"] .notif-card,
+html[data-sc-palette="midnight"] .profile-card,
+html[data-sc-palette="midnight"] .account-info,
+html[data-sc-palette="midnight"] .bio-card,
+html[data-sc-palette="midnight"] .session-card,
+html[data-sc-palette="midnight"] .account-card,
+html[data-sc-palette="midnight"] .sc-toast {
+  background: linear-gradient(180deg, rgba(32, 22, 16, 0.88) 0%, rgba(23, 16, 12, 0.94) 100%);
+  border-color: var(--line);
+  color: #fff8f1;
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.56);
+}
+
+html[data-sc-palette="midnight"] .sc-back-to-top {
+  background: linear-gradient(180deg, #2a1e17 0%, #1c130e 100%);
+  border-color: rgba(var(--sc-accent-rgb), 0.35);
+  color: var(--sc-accent-light);
+}
+
+html[data-sc-palette="midnight"] .sc-page-curtain {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(24, 16, 12, 0.96) 0%,
+    rgba(13, 9, 7, 0.98) 100%
+  );
+}
+
+html[data-sc-palette="midnight"] input,
+html[data-sc-palette="midnight"] textarea,
+html[data-sc-palette="midnight"] select {
+  background: rgba(18, 12, 9, 0.86);
+  border-color: var(--line);
+  color: #fff8f1;
+}
+
+/* 21. Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .sc-reveal {
     opacity: 1 !important;
@@ -341,13 +1169,24 @@
   }
 
   .sc-particle,
+  .sc-bg-orb,
   .hero-glow,
   .hero-badge,
-  .member-highlight-crown {
+  .hero-badge::before,
+  .member-highlight-crown,
+  .hero h2 span,
+  .event-hero h2 span,
+  .community-hero h2 span,
+  .sc-border-beam::before {
     animation: none !important;
   }
 
-  .sc-scroll-progress {
-    display: none;
+  .sc-scroll-progress,
+  .sc-cursor-aura,
+  .sc-fireflies-canvas,
+  .sc-xray-grid,
+  .sc-nav-hover-pill,
+  .sc-page-curtain {
+    display: none !important;
   }
 }

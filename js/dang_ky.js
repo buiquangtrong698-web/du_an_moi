@@ -23,8 +23,6 @@ const defaultAvatarSrc = window.SteamCamProfile?.defaultAvatar || "../img/avatar
 let pendingUsername = "";
 let uploadedAvatar = "";
 
-registerEmail?.removeAttribute("required");
-
 function setStep(step) {
   const isStepTwo = step === 2;
   registerPanel.hidden = isStepTwo;

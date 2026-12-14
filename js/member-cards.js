@@ -4,8 +4,11 @@ const memberCardInner = document.getElementById("memberCardInner");
 const memberCarousel = document.getElementById("memberCarousel");
 const memberModalClose = document.querySelector(".member-modal-close");
 const toggleFeaturedButton = document.getElementById("toggleFeaturedButton");
+const memberSearchInput = document.getElementById("memberSearchInput");
+const clearMemberSearch = document.getElementById("clearMemberSearch");
 const defaultAvatar = "../img/avatar-default.svg";
 
+let allMembers = [];
 let members = [];
 let activeIndex = 0;
 let canManagePosition = false;
@@ -66,6 +69,11 @@ function setCardMember(member, index) {
 
   memberCard.classList.remove("theme-leader", "theme-deputy", "theme-member");
   memberCard.classList.add(cardTheme);
+  const showcaseRoot = memberCard.closest(".member-showcase");
+  if (showcaseRoot) {
+    showcaseRoot.classList.remove("theme-leader", "theme-deputy", "theme-member");
+    showcaseRoot.classList.add(cardTheme);
+  }
   document.getElementById("memberName").textContent = name;
   document.getElementById("memberNumber").textContent = code;
   document.getElementById("memberNickname").textContent = member.nickname
@@ -173,34 +181,84 @@ function showMemberLoadError(error) {
   memberCarousel.classList.add("is-empty");
 }
 
-async function loadMembers() {
-  const [loadedMembers, permissions] = await Promise.all([
-    window.SteamCamAPI.request("/members"),
-    memberPermissions
-  ]);
-  members = loadedMembers;
-  canManagePosition = permissions.canManagePosition;
-  canManageFeatured = permissions.canManageFeatured;
+function normalizeSearchText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
+
+function applyMemberFilter(preserveMemberId) {
+  const rawQuery = memberSearchInput ? memberSearchInput.value.trim() : "";
+  const query = normalizeSearchText(rawQuery);
+  if (clearMemberSearch) {
+    clearMemberSearch.hidden = !rawQuery;
+  }
+
+  if (!query) {
+    members = [...allMembers];
+  } else {
+    members = allMembers.filter(member => {
+      const haystack = normalizeSearchText([
+        member.full_name,
+        member.nickname,
+        member.position,
+        member.introduction,
+        getMemberCode(member),
+        String(member.id)
+      ].join(" "));
+      return haystack.includes(query);
+    });
+  }
+
   document.getElementById("previousMember").disabled = members.length < 2;
   document.getElementById("nextMember").disabled = members.length < 2;
   document.getElementById("dockPrevious").disabled = members.length < 2;
   document.getElementById("dockNext").disabled = members.length < 2;
 
   if (!members.length) {
-    document.getElementById("memberName").textContent = "Chưa có thành viên";
-    document.getElementById("memberIntroduction").textContent =
-      "Danh sách thành viên hiện chưa có dữ liệu.";
-    document.getElementById("memberLoadStatus").textContent =
-      "Chưa có thành viên để hiển thị.";
+    document.getElementById("memberName").textContent = rawQuery
+      ? "Không tìm thấy thành viên"
+      : "Chưa có thành viên";
+    document.getElementById("memberNumber").textContent = "#---";
+    document.getElementById("memberNickname").textContent = "";
+    document.getElementById("memberPosition").textContent = "Thành viên";
+    document.getElementById("featuredBadge").hidden = true;
+    document.getElementById("memberIntroduction").textContent = rawQuery
+      ? `Không có thành viên nào khớp với “${rawQuery}”. Hãy thử từ khóa khác hoặc xóa bộ lọc.`
+      : "Danh sách thành viên hiện chưa có dữ liệu.";
+    document.getElementById("memberLoadStatus").textContent = rawQuery
+      ? `0 kết quả cho “${rawQuery}”.`
+      : "Chưa có thành viên để hiển thị.";
     document.getElementById("showcaseCounter").textContent = "00 / 00";
     document.getElementById("openMemberProfile").disabled = true;
     renderCarousel();
     return;
   }
 
-  activeIndex = Math.min(activeIndex, members.length - 1);
+  if (preserveMemberId != null) {
+    const keepIdx = members.findIndex(m => m.id === preserveMemberId);
+    activeIndex = keepIdx >= 0 ? keepIdx : 0;
+  } else {
+    activeIndex = Math.min(activeIndex, members.length - 1);
+  }
   setCardMember(members[activeIndex], activeIndex);
   renderCarousel();
+}
+
+async function loadMembers() {
+  const [loadedMembers, permissions] = await Promise.all([
+    window.SteamCamAPI.request("/members"),
+    memberPermissions
+  ]);
+  allMembers = loadedMembers;
+  canManagePosition = permissions.canManagePosition;
+  canManageFeatured = permissions.canManageFeatured;
+  const currentId = members[activeIndex] ? members[activeIndex].id : null;
+  applyMemberFilter(currentId);
 }
 
 function openMemberDetails(member, trigger) {
@@ -433,10 +491,43 @@ memberModal.addEventListener("click", event => {
   if (event.target === memberModal) closeMemberModal();
 });
 document.addEventListener("keydown", event => {
+  const isTyping = document.activeElement &&
+    ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
   if (event.key === "Escape" && !memberModal.hidden) closeMemberModal();
-  if (event.key === "ArrowLeft" && memberModal.hidden) stepMember(-1);
-  if (event.key === "ArrowRight" && memberModal.hidden) stepMember(1);
+  if (!isTyping && event.key === "ArrowLeft" && memberModal.hidden) stepMember(-1);
+  if (!isTyping && event.key === "ArrowRight" && memberModal.hidden) stepMember(1);
 });
+
+if (memberSearchInput) {
+  memberSearchInput.addEventListener("input", () => {
+    activeIndex = 0;
+    applyMemberFilter(null);
+  });
+}
+
+if (clearMemberSearch && memberSearchInput) {
+  clearMemberSearch.addEventListener("click", () => {
+    memberSearchInput.value = "";
+    activeIndex = 0;
+    applyMemberFilter(null);
+    memberSearchInput.focus();
+  });
+}
+
+if (memberCard) {
+  memberCard.addEventListener("pointermove", event => {
+    const rect = memberCard.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+    const py = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+    memberCard.style.setProperty("--holo-x", px.toFixed(1));
+    memberCard.style.setProperty("--holo-y", py.toFixed(1));
+  });
+  memberCard.addEventListener("pointerleave", () => {
+    memberCard.style.setProperty("--holo-x", "50");
+    memberCard.style.setProperty("--holo-y", "50");
+  });
+}
 
 window.addEventListener("resize", updateCarouselLayout);
 loadMembers().catch(showMemberLoadError);

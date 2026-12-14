@@ -27,7 +27,7 @@
   --radius-md: 16px;
   --radius-lg: 22px;
   --radius-xl: 26px;
-  --font-display: "Nunito", "Be Vietnam Pro", Arial, sans-serif;
+  --font-display: "Sriracha", "Nunito", "Be Vietnam Pro", Arial, sans-serif;
   --font-body: "Be Vietnam Pro", Arial, sans-serif;
 }
 
@@ -55,6 +55,8 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 button,
