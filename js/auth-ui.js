@@ -21,8 +21,8 @@
   const overlayLeft = document.querySelector(".overlay-left");
   const overlayRight = document.querySelector(".overlay-right");
   const titles = {
-    login: "Đăng nhập - steamCam",
-    register: "Đăng ký - steamCam"
+    login: "Đăng nhập - steamCam | Cổng web Hội Bé Cam",
+    register: "Đăng ký - steamCam | Cổng web Hội Bé Cam"
   };
 
   function getInitialMode() {

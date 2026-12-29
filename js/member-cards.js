@@ -38,7 +38,9 @@ function getMemberCode(member) {
 }
 
 function getMemberAvatar(member) {
-  return member.avatar_url || defaultAvatar;
+  return window.SteamCamAPI.safeAvatarUrl
+    ? window.SteamCamAPI.safeAvatarUrl(member.avatar_url, defaultAvatar)
+    : member.avatar_url || defaultAvatar;
 }
 
 function getCircularDistance(index, center, length) {
@@ -77,11 +79,25 @@ function setCardMember(member, index) {
   document.getElementById("memberName").textContent = name;
   document.getElementById("memberNumber").textContent = code;
   document.getElementById("memberNickname").textContent = member.nickname
-    ? `Biệt danh: ${member.nickname}`
+    ? `@${member.nickname}`
     : "";
   document.getElementById("memberPosition").textContent = position;
+  const roleSummaryEl = document.getElementById("memberRoleSummary");
+  if (roleSummaryEl) {
+    roleSummaryEl.textContent = position === "Trưởng nhóm"
+      ? "Vua"
+      : position === "Phó nhóm"
+        ? "Cận thần thân cận"
+        : "Tốt";
+  }
   document.getElementById("featuredBadge").hidden = !member.is_featured;
   document.getElementById("memberIntroduction").textContent = introduction;
+  const profilePanelEl = document.getElementById("memberProfilePanel");
+  if (profilePanelEl) {
+    profilePanelEl.classList.remove("panel-pop");
+    void profilePanelEl.offsetWidth;
+    profilePanelEl.classList.add("panel-pop");
+  }
   document.getElementById("cardPosition").textContent = position.toLocaleUpperCase("vi");
   document.getElementById("cardIndex").textContent = code;
   document.getElementById("cardAvatar").src = avatar;
@@ -171,6 +187,7 @@ function showMemberLoadError(error) {
   const status = document.getElementById("memberLoadStatus");
   status.classList.add("is-error");
   status.textContent = `Không thể tải danh sách thành viên: ${error.message}`;
+  window.SteamCamUI?.error(`Không thể tải danh sách thành viên: ${error.message}`);
   document.getElementById("memberName").textContent = "Chưa thể tải thành viên";
   document.getElementById("memberIntroduction").textContent =
     "Vui lòng tải lại trang hoặc thử lại sau.";
@@ -421,6 +438,7 @@ document.getElementById("saveMemberPositionButton").addEventListener("click", as
     );
   } catch (error) {
     status.textContent = `Không thể cập nhật chức vụ: ${error.message}`;
+    window.SteamCamUI?.error(`Không thể cập nhật chức vụ: ${error.message}`);
     saveButton.disabled = false;
     return;
   }
@@ -464,6 +482,7 @@ toggleFeaturedButton.addEventListener("click", async () => {
   } catch (error) {
     document.getElementById("featuredActionStatus").textContent =
       `Không thể cập nhật trạng thái: ${error.message}`;
+    window.SteamCamUI?.error(`Không thể cập nhật trạng thái: ${error.message}`);
     toggleFeaturedButton.disabled = false;
     return;
   }

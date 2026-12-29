@@ -1,0 +1,31 @@
+.km-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.km-head h2 { margin: 4px 0; font-size: 28px; }
+.km-head p { margin: 0; color: #6b7280; }
+.km-filter { display: flex; gap: 8px; }
+.km-tab { border: 1px solid #fdba74; background: #fff; color: #c2410c; padding: 8px 16px; border-radius: 999px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.km-tab.active { background: #f97316; color: #fff; border-color: #f97316; }
+.km-upload { background: #fff7ed; border: 1px dashed #fdba74; border-radius: 16px; padding: 18px; margin-bottom: 20px; }
+.km-upload h3 { margin: 0 0 12px; }
+.km-upload form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.km-upload input[type="text"] { flex: 1 1 200px; padding: 10px 12px; border: 1px solid #fed7aa; border-radius: 10px; font-family: inherit; }
+.km-upload input[type="file"] { flex: 1 1 220px; }
+.km-note, .km-msg { margin: 8px 0 0; font-size: 13px; color: #6b7280; }
+.km-msg { color: #c2410c; font-weight: 600; }
+.km-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.km-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0, 0, 0, .08); transition: transform .2s, box-shadow .2s; }
+.km-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0, 0, 0, .14); }
+.km-media { position: relative; aspect-ratio: 4 / 3; background: #111; }
+.km-media img, .km-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.km-badge { position: absolute; top: 10px; left: 10px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 12px; padding: 3px 10px; border-radius: 999px; pointer-events: none; }
+.km-info { padding: 12px 14px 14px; }
+.km-info h3 { margin: 0 0 4px; font-size: 16px; }
+.km-info p { margin: 0 0 8px; color: #6b7280; font-size: 14px; }
+.km-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #9ca3af; }
+.km-del { border: 0; background: #fee2e2; color: #b91c1c; padding: 4px 10px; border-radius: 8px; cursor: pointer; font-family: inherit; }
+.km-empty { text-align: center; color: #6b7280; padding: 40px 0; }
+
+.km-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+.km-upload form { position: relative; }
+.km-file-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; cursor: pointer; font-weight: 700; max-width: 260px; }
+.km-file-btn #kmFileLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.km-file-input:focus-visible + .km-file-btn, .km-file-btn:focus-within { outline: 2px solid #f97316; outline-offset: 2px; }

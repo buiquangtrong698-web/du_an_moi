@@ -1160,6 +1160,294 @@ html[data-sc-palette="midnight"] select {
   color: #fff8f1;
 }
 
+/* ===== 22. Midnight: phủ tối toàn bộ các khối còn nền sáng (trừ Thành viên) ===== */
+html[data-sc-palette="midnight"] {
+  --mn-card: rgba(32, 22, 16, 0.92);
+  --mn-soft: rgba(44, 30, 21, 0.92);
+  --mn-text: #fff8f1;
+  --mn-text-soft: #cbb5a4;
+}
+html[data-sc-palette="midnight"] .modal,
+html[data-sc-palette="midnight"] .confirm-dialog {
+  background: linear-gradient(180deg, #241913 0%, #1a110c 100%);
+  border-color: var(--line);
+  color: var(--mn-text);
+}
+html[data-sc-palette="midnight"] .modal select,
+html[data-sc-palette="midnight"] .modal input,
+html[data-sc-palette="midnight"] .modal textarea,
+html[data-sc-palette="midnight"] .event-search,
+html[data-sc-palette="midnight"] .event-search input {
+  background: rgba(18, 12, 9, 0.9);
+  color: var(--mn-text);
+  border-color: var(--line);
+}
+html[data-sc-palette="midnight"] .modal label,
+html[data-sc-palette="midnight"] .modal-heading h3,
+html[data-sc-palette="midnight"] .confirm-dialog h3,
+html[data-sc-palette="midnight"] .confirm-dialog p {
+  color: var(--mn-text);
+}
+/* nút, thẻ nhỏ, ô thống kê */
+html[data-sc-palette="midnight"] .nav-item:hover,
+html[data-sc-palette="midnight"] .top-avatar,
+html[data-sc-palette="midnight"] .member-highlight-avatar,
+html[data-sc-palette="midnight"] .member-highlight-role,
+html[data-sc-palette="midnight"] .secondary-button:hover:not(:disabled),
+html[data-sc-palette="midnight"] .confirm-dialog-cancel,
+html[data-sc-palette="midnight"] .confirm-dialog-cancel:hover,
+html[data-sc-palette="midnight"] .rule-actions button,
+html[data-sc-palette="midnight"] .rules-stat,
+html[data-sc-palette="midnight"] .rules-empty,
+html[data-sc-palette="midnight"] .event-stat,
+html[data-sc-palette="midnight"] .event-tabs,
+html[data-sc-palette="midnight"] .event-tab.active,
+html[data-sc-palette="midnight"] .event-date-badge,
+html[data-sc-palette="midnight"] .event-tag,
+html[data-sc-palette="midnight"] .event-details,
+html[data-sc-palette="midnight"] .event-progress,
+html[data-sc-palette="midnight"] .event-action.registered,
+html[data-sc-palette="midnight"] .event-action:disabled,
+html[data-sc-palette="midnight"] .event-empty,
+html[data-sc-palette="midnight"] .community-emblem-card,
+html[data-sc-palette="midnight"] .event-emblem-card,
+html[data-sc-palette="midnight"] .hero-emblem-card,
+html[data-sc-palette="midnight"] .meta-pill,
+html[data-sc-palette="midnight"] .info-item,
+html[data-sc-palette="midnight"] .info-icon-orange,
+html[data-sc-palette="midnight"] .info-icon-amber,
+html[data-sc-palette="midnight"] .info-icon-peach,
+html[data-sc-palette="midnight"] .bio-body,
+html[data-sc-palette="midnight"] .logout-button,
+html[data-sc-palette="midnight"] .logout-button:hover,
+html[data-sc-palette="midnight"] .edit-avatar-picker > img,
+html[data-sc-palette="midnight"] .profile-avatar-frame img,
+html[data-sc-palette="midnight"] .notification-filter-group,
+html[data-sc-palette="midnight"] .notification-filter.is-active,
+html[data-sc-palette="midnight"] .notification-filter.is-active .notification-filter-count,
+html[data-sc-palette="midnight"] .notification-mark-all,
+html[data-sc-palette="midnight"] .notification-mark-all:hover:not(:disabled),
+html[data-sc-palette="midnight"] .notification-mark-all:disabled,
+html[data-sc-palette="midnight"] .notification-item,
+html[data-sc-palette="midnight"] .notification-type,
+html[data-sc-palette="midnight"] .notification-detail-footer,
+html[data-sc-palette="midnight"] .notification-detail-time-icon,
+html[data-sc-palette="midnight"] .value-peach,
+html[data-sc-palette="midnight"] .featured-all-link,
+html[data-sc-palette="midnight"] .km-tab,
+html[data-sc-palette="midnight"] .km-upload,
+html[data-sc-palette="midnight"] .km-card {
+  background: var(--mn-soft);
+  border-color: var(--line);
+  color: var(--mn-text);
+}
+html[data-sc-palette="midnight"] .km-tab.active { background: var(--sc-accent-dark); color: #fff; }
+html[data-sc-palette="midnight"] .km-del { background: rgba(185, 28, 28, .25); color: #fca5a5; }
+html[data-sc-palette="midnight"] .km-info p,
+html[data-sc-palette="midnight"] .km-note,
+html[data-sc-palette="midnight"] .km-empty,
+html[data-sc-palette="midnight"] .km-head p { color: var(--mn-text-soft); }
+html[data-sc-palette="midnight"] .km-info h3,
+html[data-sc-palette="midnight"] .km-head h2 { color: var(--mn-text); }
+/* chữ tối cứng trong các khối đã chuyển sang tối */
+html[data-sc-palette="midnight"] .rule-card h3,
+html[data-sc-palette="midnight"] .event-card h3,
+html[data-sc-palette="midnight"] .notification-item h3,
+html[data-sc-palette="midnight"] .info-item strong,
+html[data-sc-palette="midnight"] .group-value h4,
+html[data-sc-palette="midnight"] .group-value h3 { color: var(--mn-text); }
+html[data-sc-palette="midnight"] .rule-card p,
+html[data-sc-palette="midnight"] .event-card p,
+html[data-sc-palette="midnight"] .notification-item p,
+html[data-sc-palette="midnight"] .info-item span,
+html[data-sc-palette="midnight"] .group-value p,
+html[data-sc-palette="midnight"] .bio-body p { color: var(--mn-text-soft); }
+html[data-sc-palette="midnight"] .hero h2 span,
+html[data-sc-palette="midnight"] .event-hero h2 span,
+html[data-sc-palette="midnight"] .community-hero h2 span { color: var(--sc-accent-light); }
+/* ===== 23. Midnight: vá nốt các khối còn sáng (kết quả rà soát) ===== */
+html[data-sc-palette="midnight"] body.notification-body {
+  background: radial-gradient(circle at 82% 8%, rgba(249, 115, 22, .14), transparent 24rem), #0d0907;
+}
+html[data-sc-palette="midnight"] body.notification-body .main {
+  background: radial-gradient(circle at 86% 22%, rgba(251, 146, 60, .08), transparent 18rem), transparent;
+}
+html[data-sc-palette="midnight"] .home-featured-members,
+html[data-sc-palette="midnight"] .rules-page-heading,
+html[data-sc-palette="midnight"] .notification-empty,
+html[data-sc-palette="midnight"] .security-card,
+html[data-sc-palette="midnight"] .member-showcase,
+html[data-sc-palette="midnight"] .member-showcase.theme-leader,
+html[data-sc-palette="midnight"] .member-showcase.theme-deputy,
+html[data-sc-palette="midnight"] .member-showcase.theme-member {
+  background: linear-gradient(155deg, rgba(32, 22, 16, 0.94), rgba(20, 14, 10, 0.96));
+  border-color: var(--line);
+  color: #fff8f1;
+}
+html[data-sc-palette="midnight"] .home-featured-members h3,
+html[data-sc-palette="midnight"] .rules-page-heading h2,
+html[data-sc-palette="midnight"] .notification-empty h3,
+html[data-sc-palette="midnight"] .security-card h3,
+html[data-sc-palette="midnight"] .showcase-brand-title { color: #fff8f1; }
+html[data-sc-palette="midnight"] .rules-page-heading p,
+html[data-sc-palette="midnight"] .notification-empty p,
+html[data-sc-palette="midnight"] .security-card p,
+html[data-sc-palette="midnight"] .home-featured-members p { color: #cbb5a4; }
+/* ô icon và huy hiệu nhỏ */
+html[data-sc-palette="midnight"] .intro-label,
+html[data-sc-palette="midnight"] .section-kicker,
+html[data-sc-palette="midnight"] .value-peach,
+html[data-sc-palette="midnight"] .value-mint,
+html[data-sc-palette="midnight"] .value-lavender,
+html[data-sc-palette="midnight"] .home-link-icon,
+html[data-sc-palette="midnight"] .home-link-icon.community-icon,
+html[data-sc-palette="midnight"] .join-logo,
+html[data-sc-palette="midnight"] .join-card.discord .join-logo,
+html[data-sc-palette="midnight"] .rules-stat-icon,
+html[data-sc-palette="midnight"] .stat-icon,
+html[data-sc-palette="midnight"] .stat-icon.orange,
+html[data-sc-palette="midnight"] .notification-empty-icon,
+html[data-sc-palette="midnight"] .profile-avatar-frame,
+html[data-sc-palette="midnight"] .role-badge,
+html[data-sc-palette="midnight"] .info-icon,
+html[data-sc-palette="midnight"] .info-icon-lavender,
+html[data-sc-palette="midnight"] .info-icon-sky,
+html[data-sc-palette="midnight"] .info-icon-mint,
+html[data-sc-palette="midnight"] .sidebar-user img,
+html[data-sc-palette="midnight"] .sidebar-user .icon-button,
+html[data-sc-palette="midnight"] .icon-button {
+  background: rgba(var(--sc-accent-rgb), 0.16);
+  border-color: rgba(var(--sc-accent-rgb), 0.3);
+  color: var(--sc-accent-light);
+}
+html[data-sc-palette="midnight"] .sidebar-user strong { color: #fff8f1; }
+html[data-sc-palette="midnight"] .sidebar-user span { color: #cbb5a4; }
+html[data-sc-palette="midnight"] .rules-stat-icon svg,
+html[data-sc-palette="midnight"] .stat-icon svg,
+html[data-sc-palette="midnight"] .home-link-icon svg,
+html[data-sc-palette="midnight"] .info-icon svg,
+html[data-sc-palette="midnight"] .notification-empty-icon svg { color: var(--sc-accent-light); stroke: currentColor; }
+/* ===== 24. Midnight: trang Thành viên (khung showcase, dock, modal, ô tìm kiếm) ===== */
+html[data-sc-palette="midnight"] .member-showcase {
+  background-color: #140e0a;
+}
+html[data-sc-palette="midnight"] .member-showcase::before {
+  background: linear-gradient(135deg, rgba(40, 27, 19, .55), rgba(22, 15, 11, .5));
+}
+html[data-sc-palette="midnight"] .member-dock,
+html[data-sc-palette="midnight"] .member-carousel,
+html[data-sc-palette="midnight"] .showcase-topbar,
+html[data-sc-palette="midnight"] .showcase-main {
+  background-color: transparent;
+  border-color: var(--line);
+  color: #fff8f1;
+}
+html[data-sc-palette="midnight"] .showcase-search,
+html[data-sc-palette="midnight"] .dock-arrow,
+html[data-sc-palette="midnight"] .dock-arrow:hover:not(:disabled),
+html[data-sc-palette="midnight"] .card-control-button,
+html[data-sc-palette="midnight"] .card-control-button:hover,
+html[data-sc-palette="midnight"] .member-number,
+html[data-sc-palette="midnight"] .featured-badge,
+html[data-sc-palette="midnight"] .member-avatar-card,
+html[data-sc-palette="midnight"] .member-avatar-image,
+html[data-sc-palette="midnight"] .member-modal-close,
+html[data-sc-palette="midnight"] .member-modal-header img,
+html[data-sc-palette="midnight"] .member-modal-role,
+html[data-sc-palette="midnight"] .member-info-row,
+html[data-sc-palette="midnight"] .member-position-editor-badge,
+html[data-sc-palette="midnight"] .member-position-current,
+html[data-sc-palette="midnight"] .member-position-choice,
+html[data-sc-palette="midnight"] .member-position-choice:hover,
+html[data-sc-palette="midnight"] .member-position-choice[aria-pressed="true"] {
+  background: rgba(40, 28, 20, 0.9);
+  border-color: var(--line);
+  color: #fff8f1;
+}
+html[data-sc-palette="midnight"] .member-info-modal,
+html[data-sc-palette="midnight"] .member-position-editor {
+  background: linear-gradient(160deg, #241913 0%, #1a110c 100%);
+  border-color: var(--line);
+  color: #fff8f1;
+}
+html[data-sc-palette="midnight"] .profile-divider { background: var(--line); }
+html[data-sc-palette="midnight"] .showcase-search input { background: transparent; color: #fff8f1; border: 0; }
+html[data-sc-palette="midnight"] .showcase-brand-caption,
+html[data-sc-palette="midnight"] .dock-heading,
+html[data-sc-palette="midnight"] .member-load-status,
+html[data-sc-palette="midnight"] .showcase-counter,
+html[data-sc-palette="midnight"] .member-nickname,
+html[data-sc-palette="midnight"] .member-position-line,
+html[data-sc-palette="midnight"] .member-info-row span { color: #cbb5a4; }
+html[data-sc-palette="midnight"] .member-modal-header h3,
+html[data-sc-palette="midnight"] .member-info-row strong,
+html[data-sc-palette="midnight"] .dock-heading strong { color: #fff8f1; }
+html[data-sc-palette="midnight"] .member-modal-backdrop { background: rgba(0, 0, 0, .7); }
+/* ===== 25. Midnight: khung chi tiết thông báo (notification detail modal) ===== */
+html[data-sc-palette="midnight"] .notification-detail-modal {
+  background: linear-gradient(180deg, #241913 0%, #1a110c 100%);
+  border-color: var(--line);
+  color: #fff8f1;
+}
+html[data-sc-palette="midnight"] .notification-detail-message-panel {
+  background: rgba(15, 10, 7, 0.72);
+  border-color: rgba(255, 196, 148, 0.16);
+  border-left-color: #fb923c;
+}
+html[data-sc-palette="midnight"] .notification-detail-message-label,
+html[data-sc-palette="midnight"] .notification-open-label {
+  color: #fdba74;
+}
+html[data-sc-palette="midnight"] .notification-detail-message,
+html[data-sc-palette="midnight"] .notification-detail-modal h3,
+html[data-sc-palette="midnight"] .notification-detail-time {
+  color: #fff8f1;
+}
+html[data-sc-palette="midnight"] .notification-detail-kicker,
+html[data-sc-palette="midnight"] .notification-detail-time-label {
+  color: #cbb5a4;
+}
+html[data-sc-palette="midnight"] .notification-detail-icon,
+html[data-sc-palette="midnight"] .notification-detail-icon[data-type="rule"],
+html[data-sc-palette="midnight"] .notification-detail-icon[data-type="event"] {
+  background: rgba(251, 146, 60, 0.16);
+  border-color: rgba(251, 146, 60, 0.34);
+  color: #fdba74;
+}
+html[data-sc-palette="midnight"] .notification-detail-header .icon-button {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--line);
+  color: #fff8f1;
+}
+html[data-sc-palette="midnight"] .notification-detail-footer {
+  background: rgba(18, 12, 9, 0.86);
+  border-top-color: var(--line);
+}
+/* ===== 26. Midnight: modal xem hồ sơ chi tiết thành viên ===== */
+html[data-sc-palette="midnight"] .member-modal-header {
+  border-bottom-color: var(--line);
+}
+html[data-sc-palette="midnight"] .member-modal-header h2,
+html[data-sc-palette="midnight"] .member-modal-header h3,
+html[data-sc-palette="midnight"] .member-info-row strong,
+html[data-sc-palette="midnight"] .member-info-introduction p,
+html[data-sc-palette="midnight"] .member-position-current strong {
+  color: #fff8f1;
+}
+html[data-sc-palette="midnight"] .member-modal-eyebrow,
+html[data-sc-palette="midnight"] .member-position-editor-label {
+  color: #fdba74;
+}
+html[data-sc-palette="midnight"] .member-info-introduction {
+  background: rgba(40, 28, 20, 0.9);
+  border-color: var(--line);
+  color: #fff8f1;
+}
+html[data-sc-palette="midnight"] .member-info-introduction span,
+html[data-sc-palette="midnight"] .member-position-current span,
+html[data-sc-palette="midnight"] .member-position-admin-note {
+  color: #cbb5a4;
+}
 /* 21. Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .sc-reveal {
@@ -1189,4 +1477,12 @@ html[data-sc-palette="midnight"] select {
   .sc-page-curtain {
     display: none !important;
   }
+}
+
+/* Topbar: nhóm nút tạo + menu màu không đè nhau */
+.topbar-actions .topbar-create { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 760px) {
+  .topbar-actions .sc-palette-trigger-label { display: none; }
+  .topbar-actions .sc-palette-trigger { padding: 0 11px; }
+  .topbar-actions .topbar-create { padding: 0 14px; }
 }

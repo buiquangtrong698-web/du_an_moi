@@ -7,6 +7,8 @@ from .event_registration import EventRegistration
 from .notification_read import NotificationRead
 from .uploaded_file import UploadedFile
 from .activity_log import ActivityLog
+from .login_attempt import LoginAttempt
+from .memory import Memory
 
 __all__ = [
     "Base",
@@ -18,4 +20,6 @@ __all__ = [
     "NotificationRead",
     "UploadedFile",
     "ActivityLog",
+    "LoginAttempt",
+    "Memory",
 ]

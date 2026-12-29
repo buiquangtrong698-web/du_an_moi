@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng nhập - steamCam</title>
+    <title>Đăng nhập - steamCam | Cổng web Hội Bé Cam</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Sriracha&display=swap" rel="stylesheet">
@@ -20,7 +20,10 @@
     <header class="auth-topbar">
       <a class="brand" href="trang_chu.html">
         <span class="brand-mark"><img src="../img/logo.png" alt="Logo steamCam"></span>
-        <span class="brand-name">steam<span>Cam</span></span>
+        <span class="brand-copy">
+          <span class="brand-name">steam<span>Cam</span></span>
+          <span class="brand-group-tag">Cổng web nhóm Hội Bé Cam</span>
+        </span>
       </a>
     </header>
 
@@ -37,9 +40,9 @@
         <section class="form-container login-container" id="loginContainer" aria-labelledby="loginTitle">
           <div class="form-inner">
             <section class="auth-panel">
-              <span class="section-kicker"><span class="kicker-dot"></span>Chào mừng trở lại</span>
+              <span class="section-kicker"><span class="kicker-dot"></span>Cổng web steamCam · Nhóm Hội Bé Cam</span>
               <h2 id="loginTitle">Đăng nhập</h2>
-              <p class="auth-panel-subtitle">Nhập thông tin tài khoản để tiếp tục hành trình cùng Hội Bé Cam.</p>
+              <p class="auth-panel-subtitle">Đăng nhập vào cổng web <strong>steamCam</strong> để tiếp tục đồng hành cùng nhóm <strong>Hội Bé Cam</strong>.</p>
 
               <form class="auth-form" id="loginForm">
                 <label class="field">
@@ -102,9 +105,9 @@
             </div>
 
             <section class="auth-panel" id="registerPanel">
-              <span class="section-kicker"><span class="kicker-dot"></span>Bước 1 / 2 · Tài khoản</span>
+              <span class="section-kicker"><span class="kicker-dot"></span>Bước 1 / 2 · Tài khoản steamCam</span>
               <h2 id="registerTitle">Tạo tài khoản</h2>
-              <p class="auth-panel-subtitle">Chỉ mất 1 phút. Tài khoản mới mặc định có chức vụ Thành viên.</p>
+              <p class="auth-panel-subtitle">Tạo tài khoản trên cổng web <strong>steamCam</strong> để tham gia nhóm <strong>Hội Bé Cam</strong> (mặc định chức vụ Thành viên).</p>
 
               <form class="auth-form" id="registerForm">
                 <div class="field-row">
@@ -190,7 +193,7 @@
                   </button>
                   <div class="avatar-picker-fields">
                     <div class="avatar-picker-title">Ảnh đại diện <span>(không bắt buộc)</span></div>
-                    <input type="file" id="avatarInput" class="avatar-file-hidden" accept="image/*">
+                    <input type="file" id="avatarInput" class="avatar-file-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
                     <div class="avatar-picker-actions">
                       <label for="avatarInput" class="avatar-upload-btn">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -265,7 +268,7 @@
               <span class="float-chip chip-2">⭐ Sự kiện vui</span>
             </div>
             <h2>Chào mừng trở lại!</h2>
-            <p>Đã là thành viên của Hội Bé Cam? Đăng nhập để xem thông báo mới và tham gia sự kiện nhé.</p>
+            <p>Đã là thành viên nhóm Hội Bé Cam? Đăng nhập vào cổng web steamCam để xem thông báo mới và tham gia sự kiện nhé.</p>
             <button type="button" class="ghost-button" data-auth-switch="login">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
               Đăng nhập
@@ -280,7 +283,7 @@
               <span class="float-chip chip-2">⚡ Chỉ 1 phút</span>
             </div>
             <h2>Xin chào, bạn mới!</h2>
-            <p>Tạo tài khoản để kết bạn, trò chuyện và cùng nhau phát triển mỗi ngày tại steamCam.</p>
+            <p>Tạo tài khoản trên cổng web steamCam để kết bạn, trò chuyện và cùng nhau phát triển trong nhóm Hội Bé Cam.</p>
             <button type="button" class="ghost-button" data-auth-switch="register">
               Đăng ký
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
@@ -290,6 +293,7 @@
       </div>
     </main>
 
+    <script src="../js/error-popup.js?v=2"></script>
     <script src="../js/api-client.js"></script>
     <script src="../js/auth-ui.js?v=20261212-slide2"></script>
     <script src="../js/login.js?v=20261212-slide2"></script>

@@ -67,6 +67,7 @@
 
   try {
     const savedPalette = window.localStorage.getItem("sc_palette");
+    /* Màu nền đã chọn (ở Trang chủ) áp dụng cho tất cả các trang. */
     if (savedPalette) applyPalette(savedPalette, false);
   } catch {
     /* ignore storage errors */
@@ -86,6 +87,8 @@
   }
 
   function initPaletteDock() {
+    /* Menu đổi màu nền chỉ hiện ở Trang chủ; màu đã chọn vẫn áp dụng cho mọi trang. */
+    if (!/trang_chu\.html$/i.test(window.location.pathname)) return;
     const topbar = document.querySelector(".topbar");
     if (!topbar || topbar.querySelector(".sc-palette-menu")) return;
 
@@ -159,12 +162,16 @@
     menu.appendChild(trigger);
     menu.appendChild(dropdown);
 
-    const actions = topbar.querySelector(".topbar-actions");
-    if (actions) {
-      actions.insertBefore(menu, actions.firstChild);
-    } else {
-      topbar.appendChild(menu);
+    let actions = topbar.querySelector(".topbar-actions");
+    if (!actions) {
+      /* Trang không có khung hành động (Quy định, Sự kiện): gom nút tạo + menu màu
+         vào một nhóm bên phải để không đè lên nhau. */
+      actions = document.createElement("div");
+      actions.className = "topbar-actions";
+      topbar.appendChild(actions);
+      topbar.querySelectorAll(":scope > .topbar-create").forEach((btn) => actions.appendChild(btn));
     }
+    actions.insertBefore(menu, actions.firstChild);
   }
 
   /* 1. Top Scroll Progress Bar & Back-to-top Button */

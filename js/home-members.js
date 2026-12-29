@@ -69,7 +69,9 @@
       ? `“${member.nickname}”`
       : "Chưa cập nhật biệt danh";
     const position = member.position || "Thành viên";
-    const avatarUrl = member.avatar_url || defaultAvatar;
+    const avatarUrl = window.SteamCamAPI.safeAvatarUrl
+      ? window.SteamCamAPI.safeAvatarUrl(member.avatar_url, defaultAvatar)
+      : member.avatar_url || defaultAvatar;
     const theme = getCardTheme(position);
 
     const slot = createEl(
@@ -267,6 +269,7 @@
     })
     .catch((error) => {
       console.error("Không thể tải thành viên nổi bật.", error);
+      window.SteamCamUI?.error("Không thể tải thành viên nổi bật. Vui lòng thử lại sau.");
       grid.replaceChildren(
         createEl(
           "p",

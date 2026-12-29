@@ -5,7 +5,7 @@ from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
-from api.database import normalize_database_url
+from api.database import normalize_database_url, resolve_raw_database_url
 from api.model import Base
 
 load_dotenv()
@@ -13,7 +13,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-database_url = normalize_database_url(os.getenv("DATABASE_URL"))
+database_url = normalize_database_url(resolve_raw_database_url())
 config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 target_metadata = Base.metadata

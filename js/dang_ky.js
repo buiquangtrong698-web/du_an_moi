@@ -126,6 +126,7 @@ registerForm.addEventListener("submit", event => {
 
   if (password !== confirmation) {
     error.textContent = "Mật khẩu nhập lại chưa khớp.";
+    window.SteamCamUI?.error("Mật khẩu nhập lại chưa khớp.");
     window.SteamCamAuthUI?.shakePanel(registerForm);
     confirmPassword.focus();
     return;
@@ -153,9 +154,10 @@ avatarInput.addEventListener("change", () => {
     return;
   }
 
-  if (!file.type.startsWith("image/")) {
+  if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
     resetAvatarPreview();
-    error.textContent = "Vui lòng chọn một tệp hình ảnh.";
+    error.textContent = "Chỉ hỗ trợ ảnh JPEG, PNG, WebP hoặc GIF.";
+    window.SteamCamUI?.error("Chỉ hỗ trợ ảnh JPEG, PNG, WebP hoặc GIF.");
     window.SteamCamAuthUI?.shakePanel(profileForm);
     return;
   }
@@ -163,6 +165,7 @@ avatarInput.addEventListener("change", () => {
   if (file.size > 1572864) {
     resetAvatarPreview();
     error.textContent = "Ảnh đại diện cần có dung lượng tối đa 1,5 MB.";
+    window.SteamCamUI?.error("Ảnh đại diện cần có dung lượng tối đa 1,5 MB.");
     window.SteamCamAuthUI?.shakePanel(profileForm);
     return;
   }
@@ -171,6 +174,7 @@ avatarInput.addEventListener("change", () => {
   reader.onload = () => {
     if (typeof reader.result !== "string") {
       error.textContent = "Không thể đọc ảnh này. Hãy thử chọn ảnh khác.";
+      window.SteamCamUI?.error("Không thể đọc ảnh này. Hãy thử chọn ảnh khác.");
       return;
     }
     uploadedAvatar = reader.result;
@@ -188,6 +192,7 @@ avatarInput.addEventListener("change", () => {
   reader.onerror = () => {
     resetAvatarPreview();
     error.textContent = "Không thể đọc ảnh này. Hãy thử chọn ảnh khác.";
+    window.SteamCamUI?.error("Không thể đọc ảnh này. Hãy thử chọn ảnh khác.");
   };
   reader.readAsDataURL(file);
 });
@@ -199,6 +204,7 @@ profileForm.addEventListener("submit", async event => {
 
   if (selectedFile && !uploadedAvatar) {
     error.textContent = "Ảnh vẫn đang được tải. Vui lòng đợi một chút.";
+    window.SteamCamUI?.error("Ảnh vẫn đang được tải. Vui lòng đợi một chút.");
     return;
   }
 
@@ -211,6 +217,7 @@ profileForm.addEventListener("submit", async event => {
 
   if (!profile.fullName || !profile.nickname || !profile.username) {
     error.textContent = "Vui lòng nhập họ tên và biệt danh.";
+    window.SteamCamUI?.error("Vui lòng nhập họ tên và biệt danh.");
     window.SteamCamAuthUI?.shakePanel(profileForm);
     return;
   }
@@ -235,6 +242,7 @@ profileForm.addEventListener("submit", async event => {
     window.SteamCamAuthUI?.setButtonState(profileSubmitBtn, "success", "Tạo tài khoản thành công!");
   } catch (requestError) {
     error.textContent = requestError.message;
+    window.SteamCamUI?.error(requestError.message);
     window.SteamCamAuthUI?.setButtonState(profileSubmitBtn, "idle", "Hoàn tất đăng ký");
     window.SteamCamAuthUI?.shakePanel(profileForm);
     return;

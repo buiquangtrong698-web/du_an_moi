@@ -12,6 +12,7 @@
 .profile-card,
 .account-info,
 .bio-card,
+.security-card,
 .session-card {
   position: relative;
   overflow: hidden;
@@ -436,6 +437,34 @@
   overflow-wrap: anywhere;
 }
 
+.security-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  background: linear-gradient(160deg, #ffffff 0%, #fffaf2 100%);
+  border-color: #f0dac6;
+}
+
+.password-change-button {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
+.form-error-text {
+  margin: 0;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-error-text:empty {
+  display: none;
+}
+
 .session-card {
   display: flex;
   align-items: center;
@@ -630,6 +659,7 @@
     padding-top: 18px;
   }
 
+  .security-card,
   .session-card {
     flex-direction: column;
     align-items: stretch;
@@ -637,6 +667,7 @@
     border-radius: 22px;
   }
 
+  .password-change-button,
   .logout-button {
     width: 100%;
   }

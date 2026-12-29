@@ -48,6 +48,7 @@ loginForm.addEventListener("submit", async event => {
   } catch (requestError) {
     window.SteamCamAuthUI?.setButtonState(loginSubmitBtn, "idle", "Đăng nhập");
     error.textContent = requestError.message;
+    window.SteamCamUI?.error(requestError.message, "Đăng nhập không thành công");
     window.SteamCamAuthUI?.shakePanel(loginForm);
   }
 });

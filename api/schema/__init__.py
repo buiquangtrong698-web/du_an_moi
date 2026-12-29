@@ -7,6 +7,7 @@ from .thanh_vien import (
     MemberRead,
     MemberSummaryRead,
     MemberUpdate,
+    PasswordChangeRequest,
 )
 from .thong_bao import NotificationRead, NotificationUpdate
 from .quy_dinh import RuleCreate, RuleRead, RuleUpdate
@@ -15,6 +16,7 @@ __all__ = [
     "MemberCreate",
     "AdminMemberUpdate",
     "LoginRequest",
+    "PasswordChangeRequest",
     "MemberPositionUpdate",
     "MemberRead",
     "MemberSummaryRead",

@@ -200,7 +200,7 @@ async function toggleRegistration(eventId) {
     }
     await loadEvents();
   } catch (error) {
-    showToast(error.message);
+    window.SteamCamUI?.error(error.message);
   }
 }
 
@@ -259,9 +259,9 @@ eventForm.addEventListener("submit", async event => {
     await loadEvents();
     showToast("Đã tạo sự kiện mới.");
   } catch (error) {
-    showToast(error.message);
+    window.SteamCamUI?.error(error.message);
   }
 });
 
 applyEventPermissions();
-loadEvents().catch(error => showToast(`Không thể tải sự kiện: ${error.message}`));
+loadEvents().catch(error => window.SteamCamUI?.error(`Không thể tải sự kiện: ${error.message}`));

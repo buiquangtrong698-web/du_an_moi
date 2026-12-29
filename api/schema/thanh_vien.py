@@ -43,6 +43,13 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class PasswordChangeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=6, max_length=128)
+
+
 class MemberUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -72,6 +79,7 @@ class MemberRead(MemberBase):
 
     id: int
     is_active: bool
+    is_online: bool = False
     created_at: datetime
     updated_at: datetime
 
@@ -87,4 +95,5 @@ class MemberSummaryRead(BaseModel):
     role: str
     position: MemberPosition
     is_featured: bool
+    is_online: bool = False
     introduction: str | None

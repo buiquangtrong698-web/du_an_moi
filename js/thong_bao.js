@@ -156,6 +156,7 @@ async function renderNotifications() {
     notificationEmpty.hidden = false;
     notificationEmptyTitle.textContent = "Không thể tải thông báo";
     notificationEmptyMessage.textContent = "Hãy tải lại trang để thử lại.";
+    window.SteamCamUI?.error("Không thể tải thông báo. Hãy tải lại trang để thử lại.");
     return;
   }
 
@@ -202,6 +203,7 @@ markAllNotificationsRead.addEventListener("click", async () => {
   } catch (error) {
     console.error("Không thể đánh dấu thông báo đã đọc.", error);
     notificationActionStatus.textContent = "Không thể đánh dấu đã đọc. Vui lòng thử lại.";
+    window.SteamCamUI?.error("Không thể đánh dấu đã đọc. Vui lòng thử lại.");
     return;
   }
   notificationActionStatus.textContent = "Đã đánh dấu tất cả là đã đọc.";

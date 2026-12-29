@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Sriracha&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/chung.css?v=20261214-font12">
     <link rel="stylesheet" href="../css/tai_khoan.css?v=20261212-redesign">
-    <link rel="stylesheet" href="../css/effects.css?v=20261214-font12">
+    <link rel="stylesheet" href="../css/effects.css?v=20261229-midnight4">
   </head>
   <body>
     <div class="app">
@@ -38,6 +38,7 @@
           <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.35 8.8 8.8 0 0 1-3.6-.75L3 20l1-4.1A8.2 8.2 0 0 1 3 11.5C3 6.8 7 3 12 3s9 3.8 9 8.5ZM8 12h.01M12 12h.01M16 12h.01"/></svg>
           <span>Giao lưu</span>
         </a>
+          <a class="nav-item" href="ky_niem.html"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h2l1.5-2h5L16 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm8 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg><span>Kỉ niệm</span></a>
           <a class="nav-item" href="su_kien.html">
           <svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z"/></svg>
           <span>Sự kiện</span>
@@ -148,7 +149,7 @@
                     </span>
                     <div class="info-copy">
                       <span>Ngày tham gia</span>
-                      <strong>15/09/2025</strong>
+                      <strong id="accountCreatedAt">15/09/2025</strong>
                     </div>
                   </div>
                   <div class="info-item">
@@ -177,6 +178,16 @@
                   </div>
                 </section>
 
+                <section class="security-card" aria-label="Bảo mật mật khẩu">
+                  <div class="session-copy">
+                    <strong>Bảo mật mật khẩu</strong>
+                    <span>Đổi mật khẩu định kỳ. Khi đổi, mọi phiên đăng nhập cũ sẽ tự động bị thu hồi.</span>
+                  </div>
+                  <button class="secondary-button password-change-button" type="button" id="changePasswordButton">
+                    Đổi mật khẩu
+                  </button>
+                </section>
+
                 <section class="session-card" aria-label="Phiên đăng nhập">
                   <div class="session-copy">
                     <strong>Phiên đăng nhập</strong>
@@ -203,8 +214,8 @@
           <img id="editAvatarPreview" src="../img/avatar-default.svg" alt="Ảnh đại diện xem trước">
             <div>
               <label for="editAvatarInput">Ảnh đại diện</label>
-            <input type="file" id="editAvatarInput" accept="image/*">
-            <small>Chọn ảnh có dung lượng tối đa 1,5 MB.</small>
+            <input type="file" id="editAvatarInput" accept="image/jpeg,image/png,image/webp,image/gif">
+            <small>Chọn ảnh JPEG, PNG, WebP hoặc GIF tối đa 1,5 MB.</small>
             </div>
           </div>
           <label>Họ và tên<input type="text" id="editFullName" maxlength="60" value="Nguyễn Minh" required></label>
@@ -214,11 +225,26 @@
         </form>
       </div>
     </div>
+    <div class="modal-backdrop" id="passwordModal" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+        <div class="modal-heading">
+          <h3 id="passwordModalTitle">Đổi mật khẩu</h3><button class="icon-button" type="button" id="closePasswordModal" aria-label="Đóng">×</button>
+        </div>
+        <form id="passwordForm">
+          <label>Mật khẩu hiện tại<input type="password" id="currentPasswordInput" autocomplete="current-password" required placeholder="Nhập mật khẩu hiện tại"></label>
+          <label>Mật khẩu mới<input type="password" id="newPasswordInput" minlength="6" maxlength="128" autocomplete="new-password" required placeholder="Tối thiểu 6 ký tự"></label>
+          <label>Nhập lại mật khẩu mới<input type="password" id="confirmNewPasswordInput" minlength="6" maxlength="128" autocomplete="new-password" required placeholder="Nhập lại mật khẩu mới"></label>
+          <p class="form-error-text" id="passwordFormError" role="alert" aria-live="polite"></p>
+          <div class="modal-actions"><button class="secondary-button" type="button" id="cancelPasswordModal">Hủy</button><button class="primary-button" type="submit" id="savePasswordButton">Cập nhật mật khẩu</button></div>
+        </form>
+      </div>
+    </div>
     <div class="toast" id="toast">Đã lưu thay đổi</div>
+    <script src="../js/error-popup.js?v=2"></script>
     <script src="../js/api-client.js"></script>
     <script src="../js/confirm-dialog.js"></script>
     <script src="../js/profile.js"></script>
     <script src="../js/tai_khoan.js"></script>
-    <script src="../js/effects.js?v=20261214-menu"></script>
+    <script src="../js/effects.js?v=20261229-home-btn-global"></script>
   </body>
 </html>

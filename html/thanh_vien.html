@@ -8,8 +8,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Sriracha&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/chung.css?v=20261214-font12">
-    <link rel="stylesheet" href="../css/member-cards.css?v=20261214-search">
-    <link rel="stylesheet" href="../css/effects.css?v=20261214-font12">
+    <link rel="stylesheet" href="../css/member-cards.css?v=20261229-card-text">
+    <link rel="stylesheet" href="../css/effects.css?v=20261229-member-modal">
   </head>
   <body>
     <div class="app">
@@ -20,6 +20,7 @@
           <a class="nav-item" href="quy_dinh.html"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Zm2 5h6M9 12h6"/></svg><span>Quy định</span></a>
           <a class="nav-item active" href="thanh_vien.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Thành viên</span></a>
           <a class="nav-item" href="giao_luu.html"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.35 8.8 8.8 0 0 1-3.6-.75L3 20l1-4.1A8.2 8.2 0 0 1 3 11.5C3 6.8 7 3 12 3s9 3.8 9 8.5Z"/></svg><span>Giao lưu</span></a>
+          <a class="nav-item" href="ky_niem.html"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h2l1.5-2h5L16 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm8 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg><span>Kỉ niệm</span></a>
           <a class="nav-item" href="su_kien.html"><svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z"/></svg><span>Sự kiện</span></a>
           <a class="nav-item" href="thong_bao.html"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span>Thông báo</span></a>
         </nav>
@@ -61,28 +62,51 @@
             </header>
 
             <div class="showcase-main">
-              <section class="member-profile-panel" aria-live="polite">
-                <span class="showcase-eyebrow">HỒ SƠ CỘNG ĐỒNG</span>
-                <div class="profile-title-line">
-                  <div>
-                    <span class="profile-label">THÀNH VIÊN</span>
-                    <h2 id="memberName">Đang tải...</h2>
-                  </div>
+              <section class="member-profile-panel" id="memberProfilePanel" aria-live="polite">
+                <div class="profile-top-ribbon">
+                  <span class="showcase-eyebrow">
+                    <span class="eyebrow-pulse" aria-hidden="true"></span>
+                    HỒ SƠ CỘNG ĐỒNG
+                  </span>
                   <span id="memberNumber" class="member-number">#---</span>
                 </div>
-                <p id="memberNickname" class="member-nickname"></p>
-                <div class="member-position-line">
-                  <span class="position-dot" aria-hidden="true"></span>
-                  <span id="memberPosition">Thành viên</span>
-                  <span id="featuredBadge" class="featured-badge" hidden>★ Nổi bật</span>
+
+                <div class="profile-identity">
+                  <span class="profile-label">THÀNH VIÊN STEAMCAM</span>
+                  <h2 id="memberName">Đang tải...</h2>
+                  <div class="profile-handle-row">
+                    <span id="memberNickname" class="member-nickname-pill"></span>
+                    <span class="role-chip">
+                      <span class="position-dot" aria-hidden="true"></span>
+                      <span id="memberPosition">Thành viên</span>
+                    </span>
+                    <span id="featuredBadge" class="featured-badge" hidden>★ Nổi bật</span>
+                  </div>
                 </div>
-                <div class="profile-divider"></div>
-                <span class="profile-label">GIỚI THIỆU</span>
-                <p id="memberIntroduction" class="member-introduction">Đang tải thông tin thành viên...</p>
+
+                <div class="profile-stats-strip">
+                  <div class="profile-stat-box">
+                    <span>Vai trò</span>
+                    <strong id="memberRoleSummary">Tốt</strong>
+                  </div>
+                  <div class="profile-stat-box">
+                    <span>Trạng thái</span>
+                    <strong>● Đang hoạt động</strong>
+                  </div>
+                </div>
+
+                <div class="profile-bio-card">
+                  <span class="profile-label">GIỚI THIỆU</span>
+                  <span class="profile-bio-quote" aria-hidden="true">“</span>
+                  <p id="memberIntroduction" class="member-introduction">Đang tải thông tin thành viên...</p>
+                </div>
+
                 <button id="openMemberProfile" class="profile-action" type="button" disabled>
-                  Xem hồ sơ chi tiết <span aria-hidden="true">↗</span>
+                  <span>Xem hồ sơ chi tiết</span>
+                  <span class="profile-action-arrow" aria-hidden="true">↗</span>
                 </button>
-                <p class="profile-hint">Chọn avatar bên dưới để xem thẻ của từng thành viên.</p>
+
+                <p class="profile-hint">✦ Chọn avatar bên dưới hoặc dùng phím ← → để xem thẻ của từng thành viên.</p>
               </section>
 
               <section class="member-card-area" aria-label="Thẻ thành viên xoay 3D">
@@ -210,10 +234,11 @@
         </div>
       </main>
     </div>
+    <script src="../js/error-popup.js?v=2"></script>
     <script src="../js/api-client.js"></script>
     <script src="../js/confirm-dialog.js"></script>
-    <script src="../js/member-cards.js?v=20261214-search"></script>
+    <script src="../js/member-cards.js?v=20261229-profile-v3"></script>
     <script src="../js/profile.js"></script>
-    <script src="../js/effects.js?v=20261214-menu"></script>
+    <script src="../js/effects.js?v=20261229-home-btn-global"></script>
   </body>
 </html>

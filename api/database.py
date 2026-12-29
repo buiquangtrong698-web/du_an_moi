@@ -1,50 +1,105 @@
 import os
-import tempfile
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
 
-from sqlalchemy import create_engine, event, inspect, text, update
-from sqlalchemy.orm import Session, sessionmaker
 from dotenv import load_dotenv
+from sqlalchemy import create_engine, event, inspect, text, update
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session, sessionmaker
 
 load_dotenv()
 
 
-def normalize_database_url(raw_url: str | None) -> str:
+def resolve_raw_database_url() -> str | None:
+    for env_name in ("DATABASE_URL", "POSTGRES_URL", "POSTGRES_URL_NON_POOLING"):
+        candidate = os.getenv(env_name)
+        if candidate and candidate.strip():
+            return candidate
+    return None
+
+
+def _sqlite_disallowed(is_vercel: bool, app_env: str, allow_sqlite_override: bool) -> bool:
+    if allow_sqlite_override:
+        return False
+    return is_vercel or app_env == "production"
+
+
+def normalize_database_url(
+    raw_url: str | None,
+    *,
+    is_vercel: bool | None = None,
+    app_env: str | None = None,
+    allow_sqlite_override: bool | None = None,
+) -> str:
+    vercel_flag = bool(os.getenv("VERCEL")) if is_vercel is None else is_vercel
+    env_name = (
+        os.getenv("APP_ENV", os.getenv("VERCEL_ENV", "development"))
+        if app_env is None
+        else app_env
+    ).strip().lower()
+    sqlite_override = (
+        os.getenv("ALLOW_SQLITE_ON_VERCEL", "").strip().lower() in {"1", "true", "yes"}
+        if allow_sqlite_override is None
+        else allow_sqlite_override
+    )
+
     if not raw_url or not raw_url.strip():
-        if os.getenv("VERCEL"):
-            tmp_db = Path(tempfile.gettempdir()) / "steamcam.db"
-            return f"sqlite:///{tmp_db.as_posix()}"
-        return f"sqlite:///{(Path(__file__).resolve().parent / 'steamcam.db').as_posix()}"
+        if _sqlite_disallowed(vercel_flag, env_name, sqlite_override):
+            raise RuntimeError(
+                "DATABASE_URL (PostgreSQL) bắt buộc phải được cấu hình trên Vercel/Production. "
+                "Hệ thống từ chối tự động rơi về SQLite để tránh mất hoặc lệch dữ liệu."
+            )
+        local_db = Path(__file__).resolve().parent / "steamcam.db"
+        return f"sqlite:///{local_db.as_posix()}"
+
     url = raw_url.strip().strip('"').strip("'")
     if url.startswith("postgres://"):
-        return "postgresql+psycopg://" + url[len("postgres://") :]
-    if url.startswith("postgresql://"):
-        return "postgresql+psycopg://" + url[len("postgresql://") :]
-    if url.startswith("mysql://"):
+        url = "postgresql+psycopg://" + url[len("postgres://") :]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://") :]
+    elif url.startswith("mysql://"):
         url = "mysql+pymysql://" + url[len("mysql://") :]
+
     if url.startswith("mysql+pymysql://") and "charset=" not in url.lower():
         separator = "&" if "?" in url else "?"
         url = f"{url}{separator}charset=utf8mb4"
+
+    if url.startswith("sqlite") and _sqlite_disallowed(vercel_flag, env_name, sqlite_override):
+        raise RuntimeError(
+            "Môi trường Vercel/Production yêu cầu kết nối PostgreSQL, không hỗ trợ SQLite."
+        )
     return url
 
 
-DATABASE_URL = normalize_database_url(os.getenv("DATABASE_URL"))
-connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine_kwargs = {"connect_args": connect_args, "pool_pre_ping": True}
+DATABASE_URL = normalize_database_url(resolve_raw_database_url())
+connect_args = (
+    {"check_same_thread": False, "timeout": 30}
+    if DATABASE_URL.startswith("sqlite")
+    else {}
+)
+engine_kwargs: dict[str, object] = {"connect_args": connect_args, "pool_pre_ping": True}
 if DATABASE_URL.startswith("mysql"):
     engine_kwargs["pool_recycle"] = 280
 engine = create_engine(DATABASE_URL, **engine_kwargs)
+
 if DATABASE_URL.startswith("sqlite"):
     @event.listens_for(engine, "connect")
-    def enable_sqlite_foreign_keys(connection, _):
+    def configure_sqlite_connection(connection, _):
         cursor = connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA busy_timeout=30000")
         cursor.close()
 
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+def get_database_backend() -> str:
+    try:
+        return make_url(str(engine.url)).get_backend_name()
+    except Exception:
+        return "unknown"
 
 
 def initialize_database() -> None:
@@ -67,6 +122,30 @@ def initialize_database() -> None:
                 text(
                     "ALTER TABLE members ADD COLUMN position "
                     "VARCHAR(30) NOT NULL DEFAULT 'Thành viên'"
+                )
+            )
+    if "token_version" not in member_columns:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE members ADD COLUMN token_version "
+                    "INTEGER NOT NULL DEFAULT 0"
+                )
+            )
+    if "is_logged_in" not in member_columns:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE members ADD COLUMN is_logged_in "
+                    "BOOLEAN NOT NULL DEFAULT false"
+                )
+            )
+    if "session_expires_at" not in member_columns:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE members ADD COLUMN session_expires_at "
+                    "TIMESTAMP NULL"
                 )
             )
     with SessionLocal() as db:

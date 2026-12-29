@@ -134,7 +134,7 @@ ruleForm.addEventListener("submit", async event => {
     await loadRules();
     showRuleToast(id ? "Đã cập nhật quy định." : "Đã thêm quy định mới.");
   } catch (error) {
-    showRuleToast(error.message);
+    window.SteamCamUI?.error(error.message);
   }
 });
 
@@ -153,8 +153,8 @@ async function deleteRule(id) {
     await loadRules();
     showRuleToast("Đã xóa quy định.");
   } catch (error) {
-    showRuleToast(error.message);
+    window.SteamCamUI?.error(error.message);
   }
 }
 
-loadRules().catch(error => showRuleToast(`Không thể tải quy định: ${error.message}`));
+loadRules().catch(error => window.SteamCamUI?.error(`Không thể tải quy định: ${error.message}`));

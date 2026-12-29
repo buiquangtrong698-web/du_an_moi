@@ -1,6 +1,6 @@
-# STEAM CAM
+# steamCam — Cổng web cộng đồng Hội Bé Cam
 
-Website cộng đồng STEAM CAM được xây dựng bằng FastAPI, SQLAlchemy, HTML/CSS/JavaScript và PostgreSQL.
+**steamCam** là nền tảng web chính thức phục vụ nhóm cộng đồng **Hội Bé Cam**, được xây dựng bằng FastAPI, SQLAlchemy, HTML/CSS/JavaScript và PostgreSQL.
 
 ## Chạy local
 
@@ -15,12 +15,26 @@ Mở `http://127.0.0.1:8000`, Swagger tại `/docs`, health check tại `/api/he
 
 ## Cấu trúc
 
-- `api/main.py`: khai báo API và phục vụ giao diện.
+- `api/main.py`: khởi tạo ứng dụng FastAPI, CORS, static files và gắn router.
+- `api/routers/`: các `APIRouter` tách theo miền nghiệp vụ (`auth`, `members`, `events`, `rules`, `notifications`).
+- `api/security.py`, `api/dependencies.py`, `api/services.py`: Argon2id, cookie `HttpOnly` + CSRF, thu hồi phiên (`token_version`), chống brute-force đăng nhập, kiểm tra nội dung thật của ảnh tải lên.
 - `api/model`: SQLAlchemy models.
 - `api/schema`: Pydantic schemas.
 - `html`, `css`, `js`: giao diện tiếng Việt.
 - `alembic`: migration PostgreSQL/SQLite.
+- `tests/`: kiểm thử phân quyền, giới hạn đăng nhập, thu hồi phiên, tranh chỗ cuối sự kiện và kiểm tra tệp ảnh.
 - `Dockerfile`, `docker-compose.yml`, `nginx.conf`: triển khai Production.
+
+## Triển khai Vercel
+
+- Bắt buộc cấu hình biến môi trường `DATABASE_URL` (hoặc `POSTGRES_URL`) trỏ tới **PostgreSQL** và `SECRET_KEY` ngẫu nhiên đủ dài.
+- Trên môi trường Vercel/Production, ứng dụng sẽ từ chối tự rơi về SQLite để đảm bảo không mất hoặc lệch dữ liệu. Kiểm tra `/api/health` để xác nhận `"database": "postgresql"`.
+
+## Kiểm thử
+
+```powershell
+python -m unittest discover -s tests -v
+```
 
 ## Database migration
 
