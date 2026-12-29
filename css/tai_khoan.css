@@ -151,6 +151,11 @@
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
 }
 
+.profile-online-dot.is-offline {
+  background: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.25);
+}
+
 .profile-identity-copy {
   min-width: 0;
   padding-top: 14px;
@@ -227,6 +232,21 @@
   border-radius: 50%;
   background: #22c55e;
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+}
+
+.meta-pill-offline {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.meta-pill-offline i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.22);
 }
 
 .profile-hero-actions {
@@ -355,6 +375,12 @@
   color: var(--mint-ink);
 }
 
+.info-icon-mint.is-offline {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #64748b;
+}
+
 .info-copy {
   display: flex;
   flex-direction: column;
@@ -379,6 +405,10 @@
   color: var(--mint-ink);
 }
 
+.info-copy .online-status.is-offline {
+  color: #64748b;
+}
+
 .online-status i {
   display: inline-block;
   width: 8px;
@@ -388,6 +418,11 @@
   background: #22c55e;
   box-shadow: 0 0 0 4px #e5f6ec;
   vertical-align: 1px;
+}
+
+.online-status.is-offline i {
+  background: #94a3b8;
+  box-shadow: 0 0 0 4px #e2e8f0;
 }
 
 /* Right: Bio & Session Cards */

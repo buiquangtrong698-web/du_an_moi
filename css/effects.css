@@ -1448,6 +1448,33 @@ html[data-sc-palette="midnight"] .member-position-current span,
 html[data-sc-palette="midnight"] .member-position-admin-note {
   color: #cbb5a4;
 }
+html[data-sc-palette="midnight"] .profile-stat-box strong.member-status-value.is-online,
+html[data-sc-palette="midnight"] .member-info-row strong.member-status-value.is-online,
+html[data-sc-palette="midnight"] .info-item strong.online-status {
+  color: #4ade80;
+}
+html[data-sc-palette="midnight"] .profile-stat-box strong.member-status-value.is-offline,
+html[data-sc-palette="midnight"] .member-info-row strong.member-status-value.is-offline,
+html[data-sc-palette="midnight"] .info-item strong.online-status.is-offline {
+  color: #94a3b8;
+}
+html[data-sc-palette="midnight"] .online-status i {
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+}
+html[data-sc-palette="midnight"] .online-status.is-offline i {
+  box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.2);
+}
+html[data-sc-palette="midnight"] .meta-pill.meta-pill-online {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.32);
+  color: #86efac;
+}
+html[data-sc-palette="midnight"] .meta-pill.meta-pill-offline,
+html[data-sc-palette="midnight"] .info-icon-mint.is-offline {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+}
 /* 21. Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .sc-reveal {

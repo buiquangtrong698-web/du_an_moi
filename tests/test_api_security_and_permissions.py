@@ -547,6 +547,104 @@ class ApiSecurityAndPermissionsTests(unittest.TestCase):
         self.assertEqual(ok_patch.status_code, 200)
         self.assertTrue(ok_patch.json()["avatar_url"].startswith("data:image/png;base64,"))
 
+    def test_member_online_status_tracks_login_logout_and_expiry(self) -> None:
+        admin, admin_token = self._create_member("status_admin", role="admin")
+        offline_user, existing_token = self._create_member(
+            "status_user", password="StatusPass!1"
+        )
+
+        # 1. Thành viên chưa đăng nhập -> is_online = False trong danh sách thành viên
+        members_res = self.client.get("/api/members")
+        self.assertEqual(members_res.status_code, 200)
+        by_username = {m["username"]: m for m in members_res.json()}
+        self.assertFalse(by_username["status_user"]["is_online"])
+
+        # 2. Đăng ký tài khoản mới -> đăng nhập ngay -> is_online = True
+        reg_res = self.client.post(
+            "/api/auth/register",
+            json={
+                "username": "new_online_member",
+                "password": "StatusPass!1",
+                "full_name": "Thành Viên Mới",
+                "nickname": "newbie",
+            },
+        )
+        self.assertEqual(reg_res.status_code, 201)
+        self.assertTrue(reg_res.json()["member"]["is_online"])
+        reg_token = reg_res.json()["access_token"]
+
+        # 3. Đăng xuất tài khoản vừa đăng ký -> chuyển về is_online = False
+        reg_logout = self.client.post(
+            "/api/auth/logout",
+            headers={"Authorization": f"Bearer {reg_token}"},
+        )
+        self.assertEqual(reg_logout.status_code, 200)
+        members_after_reg_logout = {
+            m["username"]: m for m in self.client.get("/api/members").json()
+        }
+        self.assertFalse(members_after_reg_logout["new_online_member"]["is_online"])
+
+        # 4. Phiên hợp lệ có sẵn gọi /api/auth/me -> đồng bộ is_online = True
+        me_res = self.client.get(
+            "/api/auth/me",
+            headers={"Authorization": f"Bearer {existing_token}"},
+        )
+        self.assertEqual(me_res.status_code, 200)
+        self.assertTrue(me_res.json()["is_online"])
+
+        # 5. Đăng xuất -> is_online = False, sau đó đăng nhập lại -> is_online = True
+        self.assertEqual(
+            self.client.post(
+                "/api/auth/logout",
+                headers={"Authorization": f"Bearer {existing_token}"},
+            ).status_code,
+            200,
+        )
+        self.assertFalse(
+            {m["username"]: m for m in self.client.get("/api/members").json()}[
+                "status_user"
+            ]["is_online"]
+        )
+
+        login_res = self.client.post(
+            "/api/auth/login",
+            json={"username": "status_user", "password": "StatusPass!1"},
+        )
+        self.assertEqual(login_res.status_code, 200)
+        self.assertTrue(login_res.json()["member"]["is_online"])
+        self.assertTrue(
+            {m["username"]: m for m in self.client.get("/api/members").json()}[
+                "status_user"
+            ]["is_online"]
+        )
+
+        # 6. Khi phiên hết hạn (session_expires_at < hiện tại) -> is_online = False
+        with self.TestingSessionLocal() as db:
+            db_user = db.get(Member, offline_user.id)
+            assert db_user is not None
+            db_user.session_expires_at = datetime.now() - timedelta(minutes=1)
+            db.commit()
+
+        self.assertFalse(
+            {m["username"]: m for m in self.client.get("/api/members").json()}[
+                "status_user"
+            ]["is_online"]
+        )
+
+        # 7. Đăng nhập lại rồi bị Admin khóa tài khoản -> phiên bị thu hồi & is_online = False
+        relogin_res = self.client.post(
+            "/api/auth/login",
+            json={"username": "status_user", "password": "StatusPass!1"},
+        )
+        self.assertEqual(relogin_res.status_code, 200)
+        lock_res = self.client.patch(
+            f"/api/admin/members/{offline_user.id}",
+            json={"is_active": False},
+            headers={"Authorization": f"Bearer {admin_token}"},
+        )
+        self.assertEqual(lock_res.status_code, 200)
+        self.assertFalse(lock_res.json()["is_online"])
+
 
 if __name__ == "__main__":
     unittest.main()

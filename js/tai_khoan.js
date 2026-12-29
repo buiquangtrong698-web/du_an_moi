@@ -219,6 +219,7 @@
       window.SteamCamUI?.error(error.message);
     } finally {
       window.SteamCamAPI.clearSession();
+      window.SteamCamProfile?.refresh(null, false);
       window.location.href = "dang_nhap.html";
     }
   });

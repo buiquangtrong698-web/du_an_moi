@@ -141,11 +141,13 @@ def initialize_database() -> None:
                 )
             )
     if "session_expires_at" not in member_columns:
+        datetime_type = (
+            "TIMESTAMP" if get_database_backend() == "postgresql" else "DATETIME"
+        )
         with engine.begin() as connection:
             connection.execute(
                 text(
-                    "ALTER TABLE members ADD COLUMN session_expires_at "
-                    "TIMESTAMP NULL"
+                    f"ALTER TABLE members ADD COLUMN session_expires_at {datetime_type} NULL"
                 )
             )
     with SessionLocal() as db:

@@ -2442,6 +2442,14 @@ html[data-sc-palette="midnight"] .showcase-search input {
   font-weight: 800;
   color: #30231c;
 }
+.profile-stat-box strong.member-status-value.is-online,
+.member-info-row strong.member-status-value.is-online {
+  color: #16a34a;
+}
+.profile-stat-box strong.member-status-value.is-offline,
+.member-info-row strong.member-status-value.is-offline {
+  color: #78716c;
+}
 
 .profile-bio-card {
   position: relative;

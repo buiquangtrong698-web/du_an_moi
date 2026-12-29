@@ -142,7 +142,8 @@
       avatar: safeAvatarUrl(member.avatar_url, defaultAvatar),
       email: member.email || "",
       introduction: member.introduction || "",
-      createdAt: member.created_at || ""
+      createdAt: member.created_at || "",
+      isOnline: Boolean(member.is_online)
     };
   }
 

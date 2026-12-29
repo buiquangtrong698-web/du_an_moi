@@ -63,7 +63,47 @@
     });
   }
 
-  function refresh(profile) {
+  function updateAccountOnlineStatus(isOnline) {
+    const label = isOnline ? "Đang hoạt động" : "Không hoạt động";
+
+    const dot = document.getElementById("accountOnlineDot");
+    if (dot) {
+      dot.title = label;
+      dot.classList.toggle("is-offline", !isOnline);
+    }
+
+    const pill = document.getElementById("accountStatusPill");
+    const pillText = document.getElementById("accountStatusPillText");
+    if (pill) {
+      pill.classList.toggle("meta-pill-online", isOnline);
+      pill.classList.toggle("meta-pill-offline", !isOnline);
+    }
+    if (pillText) {
+      pillText.textContent = label;
+    }
+
+    const statusStrong = document.getElementById("accountStatusText");
+    const statusLabel = document.getElementById("accountStatusLabel");
+    if (statusStrong) {
+      statusStrong.classList.toggle("is-offline", !isOnline);
+    }
+    if (statusLabel) {
+      statusLabel.textContent = label;
+    }
+
+    const statusIcon = document.getElementById("accountStatusIcon");
+    if (statusIcon) {
+      statusIcon.classList.toggle("is-offline", !isOnline);
+    }
+  }
+
+  function refresh(profile, isOnlineOverride) {
+    const isOnline =
+      typeof isOnlineOverride === "boolean"
+        ? isOnlineOverride
+        : Boolean(profile && window.SteamCamAPI.hasSession());
+    updateAccountOnlineStatus(isOnline);
+
     const role = profile && profile.role ? profile.role : "user";
     const position = profile && profile.position ? profile.position : "Thành viên";
     const roleLabel = window.SteamCamAPI.roleLabel(role);
@@ -121,16 +161,21 @@
     defaultAvatar: defaultAvatar
   };
 
-  refresh(getProfile());
-  if (window.SteamCamAPI.hasSession()) {
+  const initialProfile = getProfile();
+  const hasActiveSession = window.SteamCamAPI.hasSession();
+  refresh(initialProfile, Boolean(hasActiveSession && initialProfile));
+  if (hasActiveSession) {
     window.SteamCamAPI.request("/auth/me")
       .then(member => {
         const profile = window.SteamCamAPI.toProfile(member);
         localStorage.setItem(profileKey, JSON.stringify(profile));
-        refresh(profile);
+        refresh(profile, true);
       })
       .catch(error => {
         console.error("Không thể tải hồ sơ từ máy chủ.", error);
+        if (!window.SteamCamAPI.hasSession()) {
+          refresh(null, false);
+        }
       });
   }
 })();

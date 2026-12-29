@@ -13,6 +13,7 @@ let members = [];
 let activeIndex = 0;
 let canManagePosition = false;
 let canManageFeatured = false;
+let currentMemberId = null;
 let selectedMember = null;
 let lastSelectedControl = null;
 let isFlipped = false;
@@ -26,12 +27,26 @@ let dragBaseX = 0;
 let dragBaseY = 0;
 let dockPointerStartX = 0;
 const memberPermissions = window.SteamCamAPI.request("/auth/me").then(member => ({
+  currentMemberId: member.id,
   canManagePosition: member.position === "Trưởng nhóm",
   canManageFeatured: member.role === "admin"
 })).catch(error => {
   console.error("Không thể kiểm tra quyền thành viên.", error);
-  return { canManagePosition: false, canManageFeatured: false };
+  return { currentMemberId: null, canManagePosition: false, canManageFeatured: false };
 });
+
+function isMemberOnline(member) {
+  if (!member) return false;
+  if (currentMemberId != null && member.id === currentMemberId) return true;
+  return Boolean(member.is_online);
+}
+
+function renderMemberStatusElement(el, online) {
+  if (!el) return;
+  el.textContent = online ? "● Đang hoạt động" : "● Không hoạt động";
+  el.classList.toggle("is-online", online);
+  el.classList.toggle("is-offline", !online);
+}
 
 function getMemberCode(member) {
   return `#${String(member.id).padStart(3, "0")}`;
@@ -90,6 +105,10 @@ function setCardMember(member, index) {
         ? "Cận thần thân cận"
         : "Tốt";
   }
+  renderMemberStatusElement(
+    document.getElementById("memberStatus"),
+    isMemberOnline(member)
+  );
   document.getElementById("featuredBadge").hidden = !member.is_featured;
   document.getElementById("memberIntroduction").textContent = introduction;
   const profilePanelEl = document.getElementById("memberProfilePanel");
@@ -189,6 +208,11 @@ function showMemberLoadError(error) {
   status.textContent = `Không thể tải danh sách thành viên: ${error.message}`;
   window.SteamCamUI?.error(`Không thể tải danh sách thành viên: ${error.message}`);
   document.getElementById("memberName").textContent = "Chưa thể tải thành viên";
+  const statusEl = document.getElementById("memberStatus");
+  if (statusEl) {
+    statusEl.textContent = "—";
+    statusEl.classList.remove("is-online", "is-offline");
+  }
   document.getElementById("memberIntroduction").textContent =
     "Vui lòng tải lại trang hoặc thử lại sau.";
   document.getElementById("openMemberProfile").disabled = true;
@@ -224,6 +248,7 @@ function applyMemberFilter(preserveMemberId) {
         member.nickname,
         member.position,
         member.introduction,
+        isMemberOnline(member) ? "Đang hoạt động" : "Không hoạt động",
         getMemberCode(member),
         String(member.id)
       ].join(" "));
@@ -243,6 +268,11 @@ function applyMemberFilter(preserveMemberId) {
     document.getElementById("memberNumber").textContent = "#---";
     document.getElementById("memberNickname").textContent = "";
     document.getElementById("memberPosition").textContent = "Thành viên";
+    const emptyStatusEl = document.getElementById("memberStatus");
+    if (emptyStatusEl) {
+      emptyStatusEl.textContent = "—";
+      emptyStatusEl.classList.remove("is-online", "is-offline");
+    }
     document.getElementById("featuredBadge").hidden = true;
     document.getElementById("memberIntroduction").textContent = rawQuery
       ? `Không có thành viên nào khớp với “${rawQuery}”. Hãy thử từ khóa khác hoặc xóa bộ lọc.`
@@ -272,6 +302,7 @@ async function loadMembers() {
     memberPermissions
   ]);
   allMembers = loadedMembers;
+  currentMemberId = permissions.currentMemberId;
   canManagePosition = permissions.canManagePosition;
   canManageFeatured = permissions.canManageFeatured;
   const currentId = members[activeIndex] ? members[activeIndex].id : null;
@@ -286,6 +317,10 @@ function openMemberDetails(member, trigger) {
   document.getElementById("memberInfoName").textContent = member.full_name;
   document.getElementById("memberInfoNickname").textContent =
     member.nickname || "Chưa có biệt danh";
+  renderMemberStatusElement(
+    document.getElementById("memberInfoStatus"),
+    isMemberOnline(member)
+  );
   document.getElementById("memberInfoPosition").textContent =
     member.position || "Thành viên";
   document.getElementById("memberInfoIntroduction").textContent =
