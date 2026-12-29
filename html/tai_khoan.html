@@ -3,109 +3,256 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tài khoản - steamCam</title>
+    <script>try{var p=localStorage.getItem("sc_palette");if(p&&p!=="sunset")document.documentElement.setAttribute("data-sc-palette",p);var d=sessionStorage.getItem("sc_nav_dir");if(d)document.documentElement.setAttribute("data-sc-nav-dir",d);}catch(e){}</script>
+    <title>Hồ sơ thành viên - steamCam</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Sriracha&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/chung.css?v=20261214-font12">
-    <link rel="stylesheet" href="../css/tai_khoan.css?v=20261229-status">
-    <link rel="stylesheet" href="../css/effects.css?v=20261229-status">
+    <link rel="stylesheet" href="../css/tai_khoan.css?v=20261230-profile-v2">
+    <link rel="stylesheet" href="../css/effects.css?v=20261230-pro-nav">
   </head>
   <body>
     <div class="app">
       <aside class="sidebar">
         <a class="brand" href="trang_chu.html" aria-label="steamCam">
-        <span class="brand-mark">
-          <img src="../img/logo.png" alt="">
-        </span>
-        <span>steam<span>Cam</span></span>
-      </a>
+          <span class="brand-mark">
+            <img src="../img/logo.png" alt="Logo steamCam">
+          </span>
+          <span>steam<span>Cam</span></span>
+        </a>
 
         <nav class="nav-menu" aria-label="Điều hướng chính">
           <a class="nav-item" href="trang_chu.html">
-          <svg viewBox="0 0 24 24"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-8.8Z"/></svg>
-          <span>Trang chủ</span>
-        </a>
+            <svg viewBox="0 0 24 24"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-8.8Z"/></svg>
+            <span>Trang chủ</span>
+          </a>
           <a class="nav-item" href="quy_dinh.html">
-          <svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Zm2 5h6M9 12h6"/></svg>
-          <span>Quy định</span>
-        </a>
+            <svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Zm2 5h6M9 12h6"/></svg>
+            <span>Quy định</span>
+          </a>
           <a class="nav-item" href="thanh_vien.html">
-          <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>Thành viên</span>
-        </a>
+            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Thành viên</span>
+          </a>
           <a class="nav-item" href="giao_luu.html">
-          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.35 8.8 8.8 0 0 1-3.6-.75L3 20l1-4.1A8.2 8.2 0 0 1 3 11.5C3 6.8 7 3 12 3s9 3.8 9 8.5ZM8 12h.01M12 12h.01M16 12h.01"/></svg>
-          <span>Giao lưu</span>
-        </a>
-          <a class="nav-item" href="ky_niem.html"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h2l1.5-2h5L16 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm8 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg><span>Kỉ niệm</span></a>
+            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.35 8.8 8.8 0 0 1-3.6-.75L3 20l1-4.1A8.2 8.2 0 0 1 3 11.5C3 6.8 7 3 12 3s9 3.8 9 8.5ZM8 12h.01M12 12h.01M16 12h.01"/></svg>
+            <span>Giao lưu</span>
+          </a>
+          <a class="nav-item" href="ky_niem.html">
+            <svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h2l1.5-2h5L16 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm8 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>
+            <span>Kỉ niệm</span>
+          </a>
           <a class="nav-item" href="su_kien.html">
-          <svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z"/></svg>
-          <span>Sự kiện</span>
-        </a>
+            <svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z"/></svg>
+            <span>Sự kiện</span>
+          </a>
           <a class="nav-item" href="thong_bao.html">
-          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
-          <span>Thông báo</span>
-        </a>
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+            <span>Thông báo</span>
+          </a>
         </nav>
+
         <a class="sidebar-user" href="tai_khoan.html" aria-current="page">
           <img src="../img/avatar-default.svg" alt="Ảnh đại diện">
           <div><strong>Thành viên</strong><span>Thành viên</span></div>
           <span class="icon-button" aria-hidden="true">›</span>
         </a>
       </aside>
+
       <main class="main">
         <header class="topbar">
-        <button class="mobile-menu" type="button" aria-label="Mở menu">
-          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
+          <button class="mobile-menu" type="button" aria-label="Mở menu">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
           <div>
-            <h1>Hồ Sơ</h1>
+            <h1>Hồ Sơ Thành Viên</h1>
           </div>
         </header>
+
         <div class="content">
           <div class="account-shell">
-            <section class="profile-card profile-hero" aria-label="Tổng quan hồ sơ">
-              <div class="profile-cover" aria-hidden="true">
-                <span class="cover-orb cover-orb-1"></span>
-                <span class="cover-orb cover-orb-2"></span>
-                <span class="cover-badge">HỒ SƠ THÀNH VIÊN STEAMCAM</span>
+            <!-- ===== KHỐI 1: STUDIO HỒ SƠ THÀNH VIÊN & THẺ ĐỊNH DANH 3D ===== -->
+            <section class="profile-card profile-hero" id="profileHeroCard" aria-label="Hồ sơ thành viên steamCam">
+              <div class="profile-hero-backdrop" aria-hidden="true">
+                <span class="hero-mesh-orb hero-mesh-orb-1"></span>
+                <span class="hero-mesh-orb hero-mesh-orb-2"></span>
+                <span class="hero-mesh-orb hero-mesh-orb-3"></span>
+                <span class="hero-dot-pattern"></span>
               </div>
-              <div class="profile-hero-body">
-                <div class="profile-identity">
-                  <div class="profile-avatar-frame">
-                    <img src="../img/avatar-default.svg" alt="Ảnh đại diện mặc định">
-                    <span class="profile-online-dot" id="accountOnlineDot" title="Đang hoạt động" aria-hidden="true"></span>
+
+              <div class="profile-studio-grid">
+                <!-- Cột trái: Nhận diện thành viên, mức độ hoàn thiện & thao tác nhanh -->
+                <div class="profile-studio-main">
+                  <div class="profile-top-tags">
+                    <span class="studio-kicker">
+                      <span class="studio-kicker-dot" aria-hidden="true"></span>
+                      HỒ SƠ THÀNH VIÊN · HỘI BÉ CAM
+                    </span>
+                    <span class="member-id-chip" id="accountMemberCode">#---</span>
                   </div>
-                  <div class="profile-identity-copy">
-                    <div class="profile-name-row">
-                      <h3>Nguyễn Minh</h3>
-                      <span class="role-badge" id="accountPositionBadge">Thành viên</span>
+
+                  <div class="profile-identity-block">
+                    <div class="profile-avatar-stage">
+                      <div class="profile-avatar-frame">
+                        <img id="heroAvatar" src="../img/avatar-default.svg" alt="Ảnh đại diện thành viên">
+                        <button
+                          type="button"
+                          class="avatar-quick-edit"
+                          id="quickAvatarEditBtn"
+                          aria-label="Đổi ảnh đại diện"
+                          title="Đổi ảnh đại diện"
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                          </svg>
+                        </button>
+                        <span class="profile-online-dot" id="accountOnlineDot" title="Đang hoạt động" aria-hidden="true"></span>
+                      </div>
                     </div>
-                    <p>Biệt danh</p>
-                    <div class="profile-meta-pills">
-                      <span class="meta-pill meta-pill-online" id="accountStatusPill"><i></i> <span id="accountStatusPillText">Đang hoạt động</span></span>
-                      <span class="meta-pill">Thành viên cộng đồng</span>
+
+                    <div class="profile-identity-copy">
+                      <div class="profile-name-row">
+                        <h3 id="heroFullName">Thành viên steamCam</h3>
+                        <span class="role-badge" id="accountPositionBadge">Thành viên</span>
+                      </div>
+
+                      <div class="profile-handle-line">
+                        <p class="hero-nickname" id="heroNickname">“Biệt danh”</p>
+                        <span class="handle-sep" aria-hidden="true">·</span>
+                        <span class="hero-username" id="heroUsername">@thanhvien</span>
+                      </div>
+
+                      <div class="profile-meta-pills">
+                        <span class="meta-pill meta-pill-online" id="accountStatusPill">
+                          <i></i>
+                          <span id="accountStatusPillText">Đang hoạt động</span>
+                        </span>
+                        <span class="meta-pill" id="heroRolePill">Thành viên cộng đồng</span>
+                        <span class="meta-pill meta-pill-warm" id="accountTenureBadge">Thành viên Hội Bé Cam</span>
+                      </div>
                     </div>
+                  </div>
+
+                  <!-- Thanh cấp độ thành viên -->
+                  <div class="profile-completion-bar" aria-label="Cấp độ thành viên">
+                    <div class="completion-head">
+                      <span class="completion-label" id="accountLevelTitle">Cấp độ · 🍊 Cấp 1 · Bé Cam Tập Sự</span>
+                      <strong class="completion-value" id="accountLevelXp">0 / 100 XP</strong>
+                    </div>
+                    <div class="completion-track" aria-hidden="true">
+                      <div class="completion-fill" id="accountLevelFill" style="width: 15%"></div>
+                    </div>
+                    <span class="completion-hint" id="accountLevelHint">Còn 100 XP nữa để lên Cấp 2.</span>
+                  </div>
+
+                  <div class="profile-hero-actions">
+                    <button class="primary-button" type="button" id="editButton">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                      Chỉnh sửa hồ sơ
+                    </button>
+                    <a class="secondary-button hero-directory-link" href="thanh_vien.html">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                      Bảng thành viên
+                    </a>
                   </div>
                 </div>
-                <div class="profile-hero-actions">
-                  <button class="primary-button" type="button" id="editButton">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
-                    Chỉnh sửa hồ sơ
-                  </button>
+
+                <!-- Cột phải: Thẻ Định Danh Thành Viên 3D (Nghiêng theo chuột & Lật 2 mặt) -->
+                <div class="profile-pass-stage" aria-label="Thẻ định danh thành viên 3D tương tác">
+                  <div class="pass-perspective" id="idPassPerspective">
+                    <div
+                      class="id-pass-card"
+                      id="idPassCard"
+                      tabindex="0"
+                      role="button"
+                      aria-pressed="false"
+                      aria-label="Thẻ thành viên 3D cá nhân. Nhấn để lật mặt sau"
+                    >
+                      <div class="id-pass-inner" id="idPassInner">
+                        <!-- Mặt trước thẻ 3D -->
+                        <div class="id-pass-face id-pass-front">
+                          <div class="id-pass-holo" aria-hidden="true"></div>
+                          <div class="id-pass-pattern" aria-hidden="true"></div>
+
+                          <div class="id-pass-top">
+                            <div class="id-pass-brand">
+                              <span class="id-pass-logo"><img src="../img/logo.png" alt=""></span>
+                              <div>
+                                <strong>steamCam</strong>
+                                <span>MEMBER PASS</span>
+                              </div>
+                            </div>
+                            <span class="id-pass-code" id="passCode">#---</span>
+                          </div>
+
+                          <div class="id-pass-center">
+                            <div class="id-pass-avatar-wrap">
+                              <img id="passAvatar" src="../img/avatar-default.svg" alt="">
+                            </div>
+                            <div class="id-pass-person">
+                              <span class="id-pass-role-tag" id="passPosition">THÀNH VIÊN</span>
+                              <h4 id="passFullName">Thành viên steamCam</h4>
+                              <p id="passNickname">@thanhvien</p>
+                            </div>
+                          </div>
+
+                          <div class="id-pass-bottom">
+                            <div class="id-pass-meta-col">
+                              <span>GIA NHẬP</span>
+                              <strong id="passJoinDate">---</strong>
+                            </div>
+                            <div class="id-pass-meta-col">
+                              <span>QUYỀN HẠN</span>
+                              <strong id="passRole">Thành viên</strong>
+                            </div>
+                            <span class="id-pass-flip-pill" aria-hidden="true">Lật thẻ ↻</span>
+                          </div>
+                        </div>
+
+                        <!-- Mặt sau thẻ 3D -->
+                        <div class="id-pass-face id-pass-back">
+                          <div class="id-pass-holo" aria-hidden="true"></div>
+                          <div class="id-pass-strip" aria-hidden="true"></div>
+
+                          <div class="id-pass-back-body">
+                            <div class="id-pass-back-head">
+                              <span>LỜI GIỚI THIỆU CÁ NHÂN</span>
+                              <strong id="passBackHandle">@thanhvien</strong>
+                            </div>
+                            <p class="id-pass-bio-excerpt" id="passBioExcerpt">
+                              Chưa cập nhật lời giới thiệu cá nhân.
+                            </p>
+                            <div class="id-pass-seal-row">
+                              <span class="id-pass-verified">✦ XÁC THỰC HỘI BÉ CAM</span>
+                              <span class="id-pass-flip-pill" aria-hidden="true">↺ Mặt trước</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="pass-caption">Di chuột để nghiêng Hologram 3D · Nhấn vào thẻ để lật mặt sau</p>
                 </div>
               </div>
             </section>
 
+            <!-- ===== KHỐI 2: LƯỚI BENTO CHI TIẾT HỒ SƠ, GIỚI THIỆU & BẢO MẬT ===== -->
             <div class="account-layout">
+              <!-- Cột trái: Chi tiết hồ sơ & định danh -->
               <article class="account-info">
                 <div class="info-heading">
                   <div>
-                    <span class="section-kicker">THÔNG TIN CÁ NHÂN</span>
-                    <h3>Chi tiết tài khoản</h3>
+                    <span class="section-kicker">THÔNG TIN ĐỊNH DANH</span>
+                    <h3>Chi tiết hồ sơ &amp; tài khoản</h3>
                   </div>
+                  <button class="ghost-edit-chip" type="button" id="inlineEditInfoBtn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                    Cập nhật
+                  </button>
                 </div>
+
                 <div class="info-grid">
                   <div class="info-item">
                     <span class="info-icon info-icon-orange" aria-hidden="true">
@@ -113,75 +260,92 @@
                     </span>
                     <div class="info-copy">
                       <span>Họ và tên</span>
-                      <strong id="fullName">Nguyễn Minh</strong>
+                      <strong id="fullName">Thành viên steamCam</strong>
                     </div>
                   </div>
+
                   <div class="info-item">
                     <span class="info-icon info-icon-amber" aria-hidden="true">
                       <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
                     </span>
                     <div class="info-copy">
-                      <span>Biệt danh</span>
-                      <strong id="nickname">nguyenminh</strong>
+                      <span>Biệt danh hiển thị</span>
+                      <strong id="nickname">---</strong>
                     </div>
                   </div>
+
                   <div class="info-item">
                     <span class="info-icon info-icon-lavender" aria-hidden="true">
                       <svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.4L20 9.3l-4 3.9.9 5.6L12 16l-4.9 2.8.9-5.6-4-3.9 5.4-.9L12 3Z"/></svg>
                     </span>
                     <div class="info-copy">
-                      <span>Chức vụ</span>
+                      <span>Chức vụ trong nhóm</span>
                       <strong id="accountPosition">Thành viên</strong>
                     </div>
                   </div>
+
                   <div class="info-item">
                     <span class="info-icon info-icon-sky" aria-hidden="true">
                       <svg viewBox="0 0 24 24"><path d="M12 3 4 6.5v5.3c0 5 3.4 9.2 8 10.2 4.6-1 8-5.2 8-10.2V6.5L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
                     </span>
                     <div class="info-copy">
-                      <span>Quyền truy cập</span>
+                      <span>Quyền hệ thống</span>
                       <strong id="accountRole">Thành viên</strong>
                     </div>
                   </div>
+
                   <div class="info-item">
                     <span class="info-icon info-icon-peach" aria-hidden="true">
                       <svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z"/></svg>
                     </span>
                     <div class="info-copy">
                       <span>Ngày tham gia</span>
-                      <strong id="accountCreatedAt">15/09/2025</strong>
+                      <strong id="accountCreatedAt">---</strong>
                     </div>
                   </div>
+
                   <div class="info-item">
                     <span class="info-icon info-icon-mint" id="accountStatusIcon" aria-hidden="true">
                       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
                     </span>
                     <div class="info-copy">
-                      <span>Trạng thái</span>
-                      <strong class="online-status" id="accountStatusText"><i></i> <span id="accountStatusLabel">Đang hoạt động</span></strong>
+                      <span>Trạng thái trực tuyến</span>
+                      <strong class="online-status" id="accountStatusText">
+                        <i></i>
+                        <span id="accountStatusLabel">Đang hoạt động</span>
+                      </strong>
                     </div>
                   </div>
                 </div>
               </article>
 
+              <!-- Cột phải: Giới thiệu bản thân, Bảo mật & Phiên đăng nhập -->
               <div class="account-side-column">
                 <section class="bio-card" aria-labelledby="bioTitle">
                   <div class="bio-heading">
                     <div>
-                      <span class="section-kicker">VỀ BẢN THÂN</span>
-                      <h3 id="bioTitle">Giới thiệu</h3>
+                      <span class="section-kicker">CÂU CHUYỆN CÁ NHÂN</span>
+                      <h3 id="bioTitle">Giới thiệu bản thân</h3>
                     </div>
-                    <span class="bio-quote-mark" aria-hidden="true">“</span>
+                    <button type="button" class="ghost-edit-chip" id="editBioQuickBtn" title="Viết hoặc sửa lời giới thiệu">
+                      ✎ Viết giới thiệu
+                    </button>
                   </div>
-                  <div class="bio-body">
+                  <div class="bio-body" id="bioBodyBox">
+                    <span class="bio-quote-mark" aria-hidden="true">“</span>
                     <strong id="accountIntroduction">Chưa có giới thiệu</strong>
                   </div>
                 </section>
 
                 <section class="security-card" aria-label="Bảo mật mật khẩu">
-                  <div class="session-copy">
-                    <strong>Bảo mật mật khẩu</strong>
-                    <span>Đổi mật khẩu định kỳ. Khi đổi, mọi phiên đăng nhập cũ sẽ tự động bị thu hồi.</span>
+                  <div class="action-card-lead">
+                    <span class="action-card-icon action-icon-security" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <div class="session-copy">
+                      <strong>Bảo mật mật khẩu</strong>
+                      <span>Đổi mật khẩu định kỳ. Mọi phiên đăng nhập cũ sẽ tự động được thu hồi an toàn.</span>
+                    </div>
                   </div>
                   <button class="secondary-button password-change-button" type="button" id="changePasswordButton">
                     Đổi mật khẩu
@@ -189,9 +353,14 @@
                 </section>
 
                 <section class="session-card" aria-label="Phiên đăng nhập">
-                  <div class="session-copy">
-                    <strong>Phiên đăng nhập</strong>
-                    <span>Đăng xuất an toàn khỏi thiết bị hiện tại khi bạn không sử dụng.</span>
+                  <div class="action-card-lead">
+                    <span class="action-card-icon action-icon-logout" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+                    </span>
+                    <div class="session-copy">
+                      <strong>Phiên đăng nhập</strong>
+                      <span>Đăng xuất an toàn khỏi thiết bị hiện tại khi bạn không còn sử dụng.</span>
+                    </div>
                   </div>
                   <button class="logout-button" type="button" id="logoutButton">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
@@ -204,47 +373,108 @@
         </div>
       </main>
     </div>
+
+    <!-- ===== MODAL CHỈNH SỬA HỒ SƠ ===== -->
     <div class="modal-backdrop" id="editModal" aria-hidden="true">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+      <div class="modal profile-edit-modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
         <div class="modal-heading">
-          <h3 id="editTitle">Chỉnh sửa thông tin</h3><button class="icon-button" type="button" id="closeModal" aria-label="Đóng">×</button>
+          <div>
+            <span class="section-kicker">HỒ SƠ STEAMCAM</span>
+            <h3 id="editTitle">Chỉnh sửa hồ sơ thành viên</h3>
+          </div>
+          <button class="icon-button" type="button" id="closeModal" aria-label="Đóng">×</button>
         </div>
         <form id="editForm">
           <div class="edit-avatar-picker">
-          <img id="editAvatarPreview" src="../img/avatar-default.svg" alt="Ảnh đại diện xem trước">
-            <div>
-              <label for="editAvatarInput">Ảnh đại diện</label>
-            <input type="file" id="editAvatarInput" accept="image/jpeg,image/png,image/webp,image/gif">
-            <small>Chọn ảnh JPEG, PNG, WebP hoặc GIF tối đa 1,5 MB.</small>
+            <button type="button" class="edit-avatar-thumb" id="editAvatarThumbBtn" aria-label="Chọn file ảnh đại diện">
+              <img id="editAvatarPreview" src="../img/avatar-default.svg" alt="Ảnh đại diện xem trước">
+              <span class="edit-avatar-overlay" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </span>
+            </button>
+            <div class="edit-avatar-controls">
+              <span class="edit-avatar-title">Ảnh đại diện cộng đồng</span>
+              <input type="file" id="editAvatarInput" class="sr-only-file" accept="image/jpeg,image/png,image/webp,image/gif">
+              <div class="edit-avatar-btns">
+                <label for="editAvatarInput" class="avatar-pick-btn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Tải ảnh lên
+                </label>
+                <button type="button" class="avatar-reset-btn" id="resetAvatarBtn">Dùng mặc định</button>
+              </div>
+              <small id="editAvatarHint">Hỗ trợ JPEG, PNG, WebP hoặc GIF tối đa 1,5 MB.</small>
             </div>
           </div>
-          <label>Họ và tên<input type="text" id="editFullName" maxlength="60" value="Nguyễn Minh" required></label>
-          <label>Biệt danh<input type="text" id="editNickname" maxlength="40" value="nguyenminh" required></label>
-          <label for="editIntroduction">Giới thiệu (không bắt buộc)<textarea id="editIntroduction" maxlength="5000" rows="4" placeholder="Chia sẻ đôi điều về bạn..."></textarea></label>
-          <div class="modal-actions"><button class="secondary-button" type="button" id="cancelModal">Hủy</button><button class="primary-button" type="submit">Lưu thay đổi</button></div>
+
+          <div class="edit-form-row">
+            <label>
+              <span>Họ và tên</span>
+              <input type="text" id="editFullName" maxlength="60" required placeholder="Nhập họ và tên">
+            </label>
+            <label>
+              <span>Biệt danh</span>
+              <input type="text" id="editNickname" maxlength="40" required placeholder="Nhập biệt danh">
+            </label>
+          </div>
+
+          <label for="editIntroduction">
+            <span class="label-with-counter">
+              <span>Giới thiệu bản thân <em>(không bắt buộc)</em></span>
+              <span class="char-counter" id="editIntroCounter">0 / 5000</span>
+            </span>
+            <textarea id="editIntroduction" maxlength="5000" rows="4" placeholder="Chia sẻ sở thích, châm ngôn hoặc đôi điều thú vị về bạn..."></textarea>
+          </label>
+
+          <div class="modal-actions">
+            <button class="secondary-button" type="button" id="cancelModal">Hủy</button>
+            <button class="primary-button" type="submit" id="saveProfileSubmitBtn">Lưu thay đổi</button>
+          </div>
         </form>
       </div>
     </div>
+
+    <!-- ===== MODAL ĐỔI MẬT KHẨU ===== -->
     <div class="modal-backdrop" id="passwordModal" aria-hidden="true">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
         <div class="modal-heading">
-          <h3 id="passwordModalTitle">Đổi mật khẩu</h3><button class="icon-button" type="button" id="closePasswordModal" aria-label="Đóng">×</button>
+          <div>
+            <span class="section-kicker">AN TOÀN TÀI KHOẢN</span>
+            <h3 id="passwordModalTitle">Đổi mật khẩu</h3>
+          </div>
+          <button class="icon-button" type="button" id="closePasswordModal" aria-label="Đóng">×</button>
         </div>
         <form id="passwordForm">
-          <label>Mật khẩu hiện tại<input type="password" id="currentPasswordInput" autocomplete="current-password" required placeholder="Nhập mật khẩu hiện tại"></label>
-          <label>Mật khẩu mới<input type="password" id="newPasswordInput" minlength="6" maxlength="128" autocomplete="new-password" required placeholder="Tối thiểu 6 ký tự"></label>
-          <label>Nhập lại mật khẩu mới<input type="password" id="confirmNewPasswordInput" minlength="6" maxlength="128" autocomplete="new-password" required placeholder="Nhập lại mật khẩu mới"></label>
+          <label>
+            Mật khẩu hiện tại
+            <input type="password" id="currentPasswordInput" autocomplete="current-password" required placeholder="Nhập mật khẩu hiện tại">
+          </label>
+          <label>
+            Mật khẩu mới
+            <input type="password" id="newPasswordInput" minlength="6" maxlength="128" autocomplete="new-password" required placeholder="Tối thiểu 6 ký tự">
+            <span class="pw-meter" id="newPwMeter" data-level="0" aria-live="polite">
+              <span class="pw-meter-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="pw-meter-text" id="newPwMeterText"></span>
+            </span>
+          </label>
+          <label>
+            Nhập lại mật khẩu mới
+            <input type="password" id="confirmNewPasswordInput" minlength="6" maxlength="128" autocomplete="new-password" required placeholder="Nhập lại mật khẩu mới">
+          </label>
           <p class="form-error-text" id="passwordFormError" role="alert" aria-live="polite"></p>
-          <div class="modal-actions"><button class="secondary-button" type="button" id="cancelPasswordModal">Hủy</button><button class="primary-button" type="submit" id="savePasswordButton">Cập nhật mật khẩu</button></div>
+          <div class="modal-actions">
+            <button class="secondary-button" type="button" id="cancelPasswordModal">Hủy</button>
+            <button class="primary-button" type="submit" id="savePasswordButton">Cập nhật mật khẩu</button>
+          </div>
         </form>
       </div>
     </div>
+
     <div class="toast" id="toast">Đã lưu thay đổi</div>
     <script src="../js/error-popup.js?v=2"></script>
-    <script src="../js/api-client.js?v=20261229-status"></script>
+    <script src="../js/api-client.js?v=20261230-pro-nav"></script>
     <script src="../js/confirm-dialog.js"></script>
-    <script src="../js/profile.js?v=20261229-status"></script>
-    <script src="../js/tai_khoan.js?v=20261229-status"></script>
-    <script src="../js/effects.js?v=20261229-home-btn-global"></script>
+    <script src="../js/profile.js?v=20261230-level"></script>
+    <script src="../js/tai_khoan.js?v=20261230-level"></script>
+    <script src="../js/effects.js?v=20261230-pro-nav"></script>
   </body>
 </html>

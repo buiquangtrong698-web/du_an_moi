@@ -177,7 +177,7 @@ def update_member_access(
     values = payload.model_dump(exclude_unset=True)
     if not values:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Cần cung cấp quyền, chức vụ hoặc trạng thái tài khoản.",
         )
 

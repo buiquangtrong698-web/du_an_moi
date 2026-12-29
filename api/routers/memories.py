@@ -86,9 +86,11 @@ def create_memory(
         media_type, size = "video", total
     else:
         content = head + file.file.read(MAX_MEMORY_IMAGE_BYTES + 1 - len(head))
-        if len(content) > MAX_MEMORY_IMAGE_BYTES:
-            raise HTTPException(status_code=413, detail="Ảnh tối đa 5MB.")
-        mime, ext = validate_image_bytes(content)
+        mime, ext = validate_image_bytes(
+            content,
+            max_bytes=MAX_MEMORY_IMAGE_BYTES,
+            max_size_detail="Ảnh tối đa 5MB.",
+        )
         stored_name = f"{uuid.uuid4().hex}{ext}"
         (upload_dir / stored_name).write_bytes(content)
         media_type, size = "image", len(content)

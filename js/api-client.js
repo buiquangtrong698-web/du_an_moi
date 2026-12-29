@@ -4,6 +4,49 @@
   const csrfStorageKey = "steamCam.csrfToken.v1";
   const csrfCookieName = "steamcam_csrf_token";
   const unsafeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+  const apiCachePrefix = "sc_api_cache:";
+  const apiCacheTtlMs = 8000;
+  const inflightGets = new Map();
+
+  function clearApiCache() {
+    try {
+      const toRemove = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith(apiCachePrefix)) toRemove.push(k);
+      }
+      toRemove.forEach(k => sessionStorage.removeItem(k));
+    } catch {
+      /* ignore storage error */
+    }
+  }
+
+  function readApiCache(path) {
+    try {
+      const raw = sessionStorage.getItem(apiCachePrefix + path);
+      if (!raw) return null;
+      const entry = JSON.parse(raw);
+      if (!entry || typeof entry.ts !== "number") return null;
+      if (Date.now() - entry.ts > apiCacheTtlMs) {
+        sessionStorage.removeItem(apiCachePrefix + path);
+        return null;
+      }
+      return entry;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeApiCache(path, data) {
+    try {
+      const serialized = JSON.stringify({ ts: Date.now(), data });
+      if (serialized.length <= 450000) {
+        sessionStorage.setItem(apiCachePrefix + path, serialized);
+      }
+    } catch {
+      /* ignore quota or storage error */
+    }
+  }
 
   // Xóa triệt để access token cũ từng lưu trong localStorage để phòng XSS
   try {
@@ -72,8 +115,7 @@
     }
   }
 
-  async function request(path, options = {}) {
-    const method = String(options.method || "GET").toUpperCase();
+  async function fetchFromNetwork(path, options = {}, method = "GET") {
     const headers = new Headers(options.headers || {});
     if (unsafeMethods.has(method)) {
       const csrfToken = getCsrfToken();
@@ -116,7 +158,53 @@
           : "Yêu cầu không thành công.";
       throw new Error(message);
     }
+    if (method === "GET" && !options.skipCache && options.cache !== "no-store") {
+      writeApiCache(path, body);
+    }
     return body;
+  }
+
+  async function request(path, options = {}) {
+    const method = String(options.method || "GET").toUpperCase();
+    if (unsafeMethods.has(method)) {
+      const result = await fetchFromNetwork(path, options, method);
+      clearApiCache();
+      return result;
+    }
+
+    if (method === "GET" && !options.skipCache && options.cache !== "no-store") {
+      const cached = readApiCache(path);
+      if (cached) {
+        // Làm mới ngầm nếu dữ liệu đệm đã quá 2.5 giây để lần mở sau luôn mới nhất
+        if (Date.now() - cached.ts > 2500 && !inflightGets.has(path)) {
+          const bg = fetchFromNetwork(path, options, "GET")
+            .catch(() => null)
+            .finally(() => inflightGets.delete(path));
+          inflightGets.set(path, bg);
+        }
+        return cached.data;
+      }
+
+      if (inflightGets.has(path)) {
+        return inflightGets.get(path);
+      }
+
+      const pending = fetchFromNetwork(path, options, "GET").finally(() => {
+        inflightGets.delete(path);
+      });
+      inflightGets.set(path, pending);
+      return pending;
+    }
+
+    return fetchFromNetwork(path, options, method);
+  }
+
+  function prefetch(path) {
+    if (!path || readApiCache(path) || inflightGets.has(path)) return;
+    const p = fetchFromNetwork(path, {}, "GET")
+      .catch(() => null)
+      .finally(() => inflightGets.delete(path));
+    inflightGets.set(path, p);
   }
 
   async function isAdmin() {
@@ -155,6 +243,7 @@
 
   function saveSession(session) {
     try {
+      clearApiCache();
       localStorage.removeItem(legacyTokenKey);
       if (session && session.csrf_token) {
         setCsrfToken(session.csrf_token);
@@ -169,6 +258,7 @@
 
   function clearSession() {
     try {
+      clearApiCache();
       localStorage.removeItem(legacyTokenKey);
       localStorage.removeItem(profileKey);
       sessionStorage.removeItem(csrfStorageKey);
@@ -179,6 +269,8 @@
 
   window.SteamCamAPI = {
     request,
+    prefetch,
+    clearApiCache,
     isAdmin,
     hasSession,
     saveSession,

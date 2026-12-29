@@ -62,16 +62,21 @@ def _detect_magic_image_format(content: bytes) -> str | None:
     return None
 
 
-def validate_image_bytes(content: bytes) -> tuple[str, str]:
+def validate_image_bytes(
+    content: bytes,
+    *,
+    max_bytes: int = MAX_AVATAR_BYTES,
+    max_size_detail: str = "Ảnh đại diện tối đa 1,5 MB.",
+) -> tuple[str, str]:
     if not content:
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             detail="Tệp ảnh trống hoặc không hợp lệ.",
         )
-    if len(content) > MAX_AVATAR_BYTES:
+    if len(content) > max_bytes:
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="Ảnh đại diện tối đa 1,5 MB.",
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=max_size_detail,
         )
     magic_format = _detect_magic_image_format(content)
     if not magic_format:
@@ -99,7 +104,7 @@ def validate_image_bytes(content: bytes) -> tuple[str, str]:
                 or width * height > MAX_AVATAR_PIXELS
             ):
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail="Kích thước điểm ảnh quá lớn (tối đa 4096x4096).",
                 )
             img.verify()
@@ -128,7 +133,7 @@ def validate_avatar_url(avatar_url: str | None) -> str | None:
     match = _DATA_IMAGE_URI_RE.match(cleaned)
     if not match:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Ảnh đại diện không hợp lệ. Chỉ chấp nhận ảnh JPEG, PNG, WebP hoặc GIF.",
         )
     b64_payload = re.sub(r"\s+", "", match.group(1))
@@ -136,7 +141,7 @@ def validate_avatar_url(avatar_url: str | None) -> str | None:
         raw_bytes = base64.b64decode(b64_payload, validate=True)
     except (binascii.Error, ValueError) as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Dữ liệu ảnh đại diện mã hóa không hợp lệ.",
         ) from exc
     mime_type, _ = validate_image_bytes(raw_bytes)
@@ -237,7 +242,7 @@ def reject_null_fields(payload: BaseModel, fields: set[str]) -> None:
     )
     if null_fields:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Các trường sau không được để trống: {', '.join(null_fields)}.",
         )
 
@@ -245,7 +250,7 @@ def reject_null_fields(payload: BaseModel, fields: set[str]) -> None:
 def reject_blank_fields(values: dict[str, object]) -> None:
     if any(isinstance(value, str) and not value.strip() for value in values.values()):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Các trường văn bản không được để trống.",
         )
 

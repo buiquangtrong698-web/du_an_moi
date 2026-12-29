@@ -171,19 +171,90 @@ html[data-sc-palette="midnight"] {
   transition: width 0.08s linear;
 }
 
-/* 2. Page Content Entrance */
+/* 2. Page Content Entrance & Cross-Document View Transitions */
+@view-transition {
+  navigation: auto;
+}
+
 .content {
-  animation: scPageFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: scPageFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+html[data-sc-nav-dir="backward"] .content {
+  animation-name: scPageFadeInBackward;
 }
 
 @keyframes scPageFadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 16px, 0) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes scPageFadeInBackward {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Choreographed Above-the-Fold Cascade (không gây ẩn snapshot của View Transition) */
+.sc-cascade-in {
+  animation: scChildCascadeUp 0.46s var(--sc-delay, 0ms) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Chuỗi chuyển động chuyên nghiệp cho trang Thành viên (Showcase 3D) */
+.member-showcase .showcase-topbar {
+  animation: scChildCascadeUp 0.42s 0.03s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.member-showcase .member-profile-panel {
+  animation: scChildCascadeLeft 0.48s 0.07s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.member-showcase .member-card-area {
+  animation: scChildCascadeCard 0.52s 0.11s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.member-showcase .member-dock {
+  animation: scChildCascadeUp 0.46s 0.15s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes scChildCascadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scChildCascadeLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-16px, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scChildCascadeCard {
+  from {
+    opacity: 0;
+    transform: translate3d(16px, 10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -214,10 +285,6 @@ html[data-sc-palette="midnight"] {
 
 .home-feature-card.sc-reveal.is-visible:hover {
   transform: translateY(calc(var(--podium-y, 0px) - 10px)) scale(1.03);
-}
-
-.home-feature-card-center.sc-reveal.is-visible:hover {
-  transform: translateY(calc(var(--podium-y, -14px) - 12px)) scale(1.04);
 }
 
 /* 4. Button Shine Sweep & Click Ripple */
@@ -334,74 +401,13 @@ html[data-sc-palette="midnight"] {
   }
 }
 
-.sc-hero-particles {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 1;
-  border-radius: inherit;
-}
-
-.sc-particle {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(251, 146, 60, 0.65) 0%, rgba(251, 146, 60, 0) 72%);
-  opacity: 0;
-  animation: scParticleDrift var(--sc-dur, 7s) ease-in-out var(--sc-pdelay, 0s) infinite;
-}
-
-@keyframes scParticleDrift {
-  0% {
-    transform: translate3d(0, 14px, 0) scale(0.6);
-    opacity: 0;
-  }
-  25% {
-    opacity: var(--sc-popacity, 0.55);
-  }
-  75% {
-    opacity: var(--sc-popacity, 0.45);
-  }
-  100% {
-    transform: translate3d(var(--sc-dx, 16px), -28px, 0) scale(1.15);
-    opacity: 0;
-  }
-}
-
-/* 7. Micro-interactions: Nav Icon Bounce, Crown Wiggle, Avatar Pop */
+/* 7. Micro-interactions: Nav Icon Bounce, Icon Pop */
 .nav-item svg {
   transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .nav-item:hover svg {
   transform: scale(1.14) rotate(-5deg);
-}
-
-.member-highlight-crown {
-  animation: scCrownBob 2.8s ease-in-out infinite;
-}
-
-@keyframes scCrownBob {
-  0%, 100% {
-    transform: translateX(-50%) translateY(0) rotate(-3deg);
-  }
-  50% {
-    transform: translateX(-50%) translateY(-4px) rotate(4deg);
-  }
-}
-
-.member-highlight-avatar {
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
-}
-
-.member-highlight-card:hover .member-highlight-avatar {
-  transform: scale(1.07);
-  box-shadow: 0 12px 24px rgba(249, 115, 22, 0.24);
-}
-
-.member-highlight-card:hover .member-avatar-wrap .member-highlight-avatar {
-  transform: none;
-  box-shadow: none;
 }
 
 .home-link-icon,
@@ -737,25 +743,275 @@ html[data-sc-palette="midnight"] {
   border-color: transparent;
 }
 
-/* 16. Pro Effects: Smooth Page Transition Curtain */
-.sc-page-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(255, 249, 242, 0.96) 0%,
-    rgba(253, 240, 226, 0.98) 100%
-  );
-  backdrop-filter: blur(8px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+/* 16. Pro Effects: Seamless App-Shell Navigation & View Transitions */
+@media (min-width: 761px) {
+  .sidebar {
+    view-transition-name: sc-sidebar-shell;
+  }
+
+  .nav-menu {
+    view-transition-name: sc-nav-labels;
+  }
+
+  .nav-item.active {
+    position: relative;
+    isolation: isolate;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow:
+      0 10px 22px rgba(249, 115, 22, 0.28),
+      inset 0 2px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -2px 0 rgba(180, 62, 10, 0.2);
+    z-index: -1;
+    pointer-events: none;
+    view-transition-name: sc-active-pill;
+  }
 }
 
-.sc-page-curtain.is-leaving {
+.topbar {
+  view-transition-name: sc-topbar;
+}
+
+.topbar h1 {
+  view-transition-name: sc-topbar-title;
+  width: fit-content;
+}
+
+::view-transition-group(root) {
+  z-index: 1;
+}
+
+::view-transition-group(sc-topbar) {
+  z-index: 25;
+  animation-duration: 0.34s;
+}
+
+::view-transition-group(sc-topbar-title) {
+  z-index: 26;
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(sc-sidebar-shell) {
+  z-index: 30;
+  animation-duration: 0.34s;
+}
+
+::view-transition-group(sc-active-pill) {
+  z-index: 35;
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(sc-active-pill),
+::view-transition-new(sc-active-pill) {
+  height: 100%;
+  width: 100%;
+  border-radius: 14px;
+}
+
+::view-transition-group(sc-nav-labels) {
+  z-index: 40;
+  animation-duration: 0.32s;
+}
+
+/* Chuyển tiêu đề Topbar mượt không bị giãn chữ */
+::view-transition-old(sc-topbar-title) {
+  animation: scTitleOutForward 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+  width: auto;
+  object-fit: none;
+}
+
+::view-transition-new(sc-topbar-title) {
+  animation: scTitleInForward 0.34s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+  width: auto;
+  object-fit: none;
+}
+
+html[data-sc-nav-dir="backward"]::view-transition-old(sc-topbar-title) {
+  animation-name: scTitleOutBackward;
+}
+
+html[data-sc-nav-dir="backward"]::view-transition-new(sc-topbar-title) {
+  animation-name: scTitleInBackward;
+}
+
+/* Chuyển cảnh không gian chiều sâu cho vùng nội dung chính (không làm nháy Sidebar) */
+::view-transition-old(root) {
+  transform-origin: calc(50% + 124px) 45%;
+  animation: scStageOutForward 0.25s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+::view-transition-new(root) {
+  transform-origin: calc(50% + 124px) 45%;
+  animation: scStageInForward 0.40s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-sc-nav-dir="backward"]::view-transition-old(root) {
+  animation-name: scStageOutBackward;
+}
+
+html[data-sc-nav-dir="backward"]::view-transition-new(root) {
+  animation-name: scStageInBackward;
+}
+
+@media (max-width: 760px) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    transform-origin: 50% 45%;
+  }
+}
+
+@keyframes scStageOutForward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.985);
+    filter: blur(3px);
+  }
+}
+
+@keyframes scStageInForward {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.986);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes scStageOutBackward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+    filter: blur(3px);
+  }
+}
+
+@keyframes scStageInBackward {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -22px, 0) scale(0.986);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes scTitleOutForward {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes scTitleInForward {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scTitleOutBackward {
+  to {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+@keyframes scTitleInBackward {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Thanh tia sáng tiến trình chuyển trang (Top Laser Navigation Bar) */
+.sc-nav-laser {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 10005;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.sc-nav-laser.is-active {
   opacity: 1;
-  pointer-events: auto;
+}
+
+.sc-nav-laser-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(
+    90deg,
+    var(--sc-accent-gold) 0%,
+    var(--sc-accent) 60%,
+    #fff 100%
+  );
+  box-shadow:
+    0 0 12px rgba(var(--sc-accent-rgb), 0.75),
+    0 0 4px rgba(255, 255, 255, 0.8);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fallback mượt cho trình duyệt chưa hỗ trợ @view-transition (chỉ chuyển vùng content, giữ nguyên Sidebar!) */
+html.sc-stage-leaving .content {
+  opacity: 0 !important;
+  transform: translate3d(0, -14px, 0) scale(0.988) !important;
+  filter: blur(2.5px);
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s cubic-bezier(0.4, 0, 1, 1),
+    filter 0.16s ease !important;
+}
+
+html.sc-stage-leaving[data-sc-nav-dir="backward"] .content {
+  transform: translate3d(0, 14px, 0) scale(0.988) !important;
+}
+
+html.sc-stage-leaving .topbar h1 {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transition: opacity 0.14s ease, transform 0.14s ease;
 }
 
 /* 17. Pro Effects: Physics Confetti & Glassmorphic Toast Stack */
@@ -1124,13 +1380,10 @@ html[data-sc-palette="midnight"] .join-card,
 html[data-sc-palette="midnight"] .rule-card,
 html[data-sc-palette="midnight"] .event-toolbar-card,
 html[data-sc-palette="midnight"] .event-card,
-html[data-sc-palette="midnight"] .notification-card,
-html[data-sc-palette="midnight"] .notif-card,
 html[data-sc-palette="midnight"] .profile-card,
 html[data-sc-palette="midnight"] .account-info,
 html[data-sc-palette="midnight"] .bio-card,
 html[data-sc-palette="midnight"] .session-card,
-html[data-sc-palette="midnight"] .account-card,
 html[data-sc-palette="midnight"] .sc-toast {
   background: linear-gradient(180deg, rgba(32, 22, 16, 0.88) 0%, rgba(23, 16, 12, 0.94) 100%);
   border-color: var(--line);
@@ -1142,14 +1395,6 @@ html[data-sc-palette="midnight"] .sc-back-to-top {
   background: linear-gradient(180deg, #2a1e17 0%, #1c130e 100%);
   border-color: rgba(var(--sc-accent-rgb), 0.35);
   color: var(--sc-accent-light);
-}
-
-html[data-sc-palette="midnight"] .sc-page-curtain {
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(24, 16, 12, 0.96) 0%,
-    rgba(13, 9, 7, 0.98) 100%
-  );
 }
 
 html[data-sc-palette="midnight"] input,
@@ -1190,9 +1435,6 @@ html[data-sc-palette="midnight"] .confirm-dialog p {
 }
 /* nút, thẻ nhỏ, ô thống kê */
 html[data-sc-palette="midnight"] .nav-item:hover,
-html[data-sc-palette="midnight"] .top-avatar,
-html[data-sc-palette="midnight"] .member-highlight-avatar,
-html[data-sc-palette="midnight"] .member-highlight-role,
 html[data-sc-palette="midnight"] .secondary-button:hover:not(:disabled),
 html[data-sc-palette="midnight"] .confirm-dialog-cancel,
 html[data-sc-palette="midnight"] .confirm-dialog-cancel:hover,
@@ -1209,9 +1451,6 @@ html[data-sc-palette="midnight"] .event-progress,
 html[data-sc-palette="midnight"] .event-action.registered,
 html[data-sc-palette="midnight"] .event-action:disabled,
 html[data-sc-palette="midnight"] .event-empty,
-html[data-sc-palette="midnight"] .community-emblem-card,
-html[data-sc-palette="midnight"] .event-emblem-card,
-html[data-sc-palette="midnight"] .hero-emblem-card,
 html[data-sc-palette="midnight"] .meta-pill,
 html[data-sc-palette="midnight"] .info-item,
 html[data-sc-palette="midnight"] .info-icon-orange,
@@ -1370,14 +1609,11 @@ html[data-sc-palette="midnight"] .member-position-editor {
   border-color: var(--line);
   color: #fff8f1;
 }
-html[data-sc-palette="midnight"] .profile-divider { background: var(--line); }
 html[data-sc-palette="midnight"] .showcase-search input { background: transparent; color: #fff8f1; border: 0; }
 html[data-sc-palette="midnight"] .showcase-brand-caption,
 html[data-sc-palette="midnight"] .dock-heading,
 html[data-sc-palette="midnight"] .member-load-status,
 html[data-sc-palette="midnight"] .showcase-counter,
-html[data-sc-palette="midnight"] .member-nickname,
-html[data-sc-palette="midnight"] .member-position-line,
 html[data-sc-palette="midnight"] .member-info-row span { color: #cbb5a4; }
 html[data-sc-palette="midnight"] .member-modal-header h3,
 html[data-sc-palette="midnight"] .member-info-row strong,
@@ -1477,18 +1713,26 @@ html[data-sc-palette="midnight"] .info-icon-mint.is-offline {
 }
 /* 21. Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  .sc-reveal {
+  @view-transition {
+    navigation: none;
+  }
+
+  .sc-reveal,
+  .sc-cascade-in,
+  .member-showcase .showcase-topbar,
+  .member-showcase .member-profile-panel,
+  .member-showcase .member-card-area,
+  .member-showcase .member-dock {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+    animation: none !important;
   }
 
-  .sc-particle,
   .sc-bg-orb,
   .hero-glow,
   .hero-badge,
   .hero-badge::before,
-  .member-highlight-crown,
   .hero h2 span,
   .event-hero h2 span,
   .community-hero h2 span,
@@ -1497,11 +1741,11 @@ html[data-sc-palette="midnight"] .info-icon-mint.is-offline {
   }
 
   .sc-scroll-progress,
+  .sc-nav-laser,
   .sc-cursor-aura,
   .sc-fireflies-canvas,
   .sc-xray-grid,
-  .sc-nav-hover-pill,
-  .sc-page-curtain {
+  .sc-nav-hover-pill {
     display: none !important;
   }
 }

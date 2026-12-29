@@ -87,12 +87,12 @@ def create_event(payload: EventCreate, member: AdminMember, db: DbSession):
     ends_at = local_datetime(payload.ends_at) if payload.ends_at else None
     if starts_at <= datetime.now():
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Sự kiện phải bắt đầu trong tương lai.",
         )
     if ends_at and ends_at <= starts_at:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Thời gian kết thúc phải sau thời gian bắt đầu.",
         )
     values = payload.model_dump()
@@ -138,7 +138,7 @@ def update_event(event_id: int, payload: EventUpdate, db: DbSession):
     new_end = values.get("ends_at", event.ends_at)
     if new_end and new_end <= new_start:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Thời gian kết thúc phải sau thời gian bắt đầu.",
         )
     for field, value in values.items():

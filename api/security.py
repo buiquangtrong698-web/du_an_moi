@@ -135,11 +135,6 @@ def decode_access_token(token: str) -> dict[str, int] | None:
         return None
 
 
-def read_access_token(token: str) -> int | None:
-    claims = decode_access_token(token)
-    return claims["sub"] if claims else None
-
-
 def generate_csrf_token() -> str:
     return secrets.token_urlsafe(32)
 

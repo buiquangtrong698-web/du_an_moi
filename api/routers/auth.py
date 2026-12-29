@@ -47,7 +47,7 @@ def register(
     nickname = payload.nickname.strip()
     if not full_name or not nickname:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Họ tên và biệt danh không được để trống.",
         )
     avatar_url = validate_avatar_url(payload.avatar_url)
@@ -110,7 +110,7 @@ def login(
     email = str(payload.email).strip().lower() if payload.email else ""
     if not username and not email:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Vui lòng nhập tên đăng nhập hoặc email.",
         )
 
@@ -173,7 +173,7 @@ def update_my_account(payload: MemberUpdate, member: CurrentMember, db: DbSessio
         member.nickname is not None and not member.nickname.strip()
     ):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Họ tên và biệt danh không được để trống.",
         )
     db.commit()
@@ -196,7 +196,7 @@ def change_password(
         )
     if payload.current_password == payload.new_password:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Mật khẩu mới phải khác mật khẩu hiện tại.",
         )
 

@@ -338,7 +338,7 @@ function openMemberDetails(member, trigger) {
     : "Đưa lên thành viên nổi bật";
   memberModal.hidden = false;
   if (canManagePosition) {
-    document.querySelector(".member-position-choice[aria-pressed='true']").focus();
+    document.querySelector(".member-position-choice[aria-pressed='true']")?.focus();
   } else if (canManageFeatured) {
     toggleFeaturedButton.focus();
   } else {

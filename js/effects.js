@@ -260,6 +260,8 @@
 
     const parentCountMap = new Map();
 
+    const viewportCutoff = (window.innerHeight || 800) * 0.92;
+
     candidates.forEach((el) => {
       if (el.dataset.scRevealInit === "1") return;
       // Bỏ qua các thẻ bên trong modal hoặc thẻ xoay 3D riêng
@@ -270,10 +272,18 @@
       const idx = parentCountMap.get(parent) || 0;
       parentCountMap.set(parent, idx + 1);
 
-      const delay = Math.min(idx * 65, 360);
+      const delay = Math.min(idx * 55, 280);
       el.style.setProperty("--sc-delay", delay + "ms");
-      el.classList.add("sc-reveal");
-      revealObserver.observe(el);
+
+      const rect = el.getBoundingClientRect();
+      if (rect.top < viewportCutoff && rect.bottom > 0) {
+        // Phần tử nằm sẵn trong khung nhìn đầu trang: dùng animation backwards
+        // để View Transition chụp được nội dung sắc nét ngay ở frame đầu tiên!
+        el.classList.add("sc-cascade-in");
+      } else {
+        el.classList.add("sc-reveal");
+        revealObserver.observe(el);
+      }
     });
   }
 
@@ -800,24 +810,203 @@
     });
   }
 
-  /* 11. Smooth Page Transition Curtain */
+  /* 11. Pro App-Shell Section Transitions, Smart Hover Prefetch & Top Laser Bar */
+  const SECTION_ORDER = {
+    "trang_chu.html": 0,
+    "quy_dinh.html": 1,
+    "thanh_vien.html": 2,
+    "giao_luu.html": 3,
+    "ky_niem.html": 4,
+    "su_kien.html": 5,
+    "thong_bao.html": 6,
+    "tai_khoan.html": 7,
+    "admin.html": 8
+  };
+
+  const SECTION_API_WARMUP = {
+    "trang_chu.html": ["/members/featured"],
+    "quy_dinh.html": ["/rules"],
+    "thanh_vien.html": ["/members"],
+    "su_kien.html": ["/events"],
+    "thong_bao.html": ["/notifications"],
+    "tai_khoan.html": ["/auth/me"]
+  };
+
+  function getPageKey(pathname) {
+    const clean = String(pathname || "").split("/").pop() || "";
+    return clean.toLowerCase();
+  }
+
+  function computeNavDirection(fromPath, toPath) {
+    const fromKey = getPageKey(fromPath);
+    const toKey = getPageKey(toPath);
+    const fromIdx = SECTION_ORDER[fromKey];
+    const toIdx = SECTION_ORDER[toKey];
+    if (typeof fromIdx === "number" && typeof toIdx === "number" && toIdx < fromIdx) {
+      return "backward";
+    }
+    return "forward";
+  }
+
   function initPageTransitions() {
+    const currentKey = getPageKey(window.location.pathname);
+
+    // Đồng bộ hướng chuyển cảnh ngay cả khi người dùng bấm nút Back / Forward của trình duyệt
+    try {
+      const prevKey = window.sessionStorage.getItem("sc_last_page");
+      if (prevKey && prevKey !== currentKey) {
+        const autoDir = computeNavDirection(prevKey, currentKey);
+        if (!window.sessionStorage.getItem("sc_nav_dir_explicit")) {
+          document.documentElement.setAttribute("data-sc-nav-dir", autoDir);
+          window.sessionStorage.setItem("sc_nav_dir", autoDir);
+        }
+      }
+      window.sessionStorage.removeItem("sc_nav_dir_explicit");
+      if (currentKey) {
+        window.sessionStorage.setItem("sc_last_page", currentKey);
+      }
+    } catch {
+      /* ignore storage errors */
+    }
+
     if (prefersReducedMotion) return;
 
-    const curtain = document.createElement("div");
-    curtain.className = "sc-page-curtain";
-    curtain.setAttribute("aria-hidden", "true");
-    document.body.appendChild(curtain);
+    // 1. Thanh tia sáng tiến trình chuyển mục (Top Laser Bar)
+    const laser = document.createElement("div");
+    laser.className = "sc-nav-laser";
+    laser.setAttribute("aria-hidden", "true");
+    const laserBar = document.createElement("div");
+    laserBar.className = "sc-nav-laser-bar";
+    laser.appendChild(laserBar);
+    document.body.appendChild(laser);
 
-    window.addEventListener("pageshow", () => {
-      curtain.classList.remove("is-leaving");
+    let laserTimer = null;
+    function startLaser() {
+      clearTimeout(laserTimer);
+      laserBar.style.transition = "none";
+      laserBar.style.width = "0%";
+      laser.classList.add("is-active");
+      void laserBar.offsetWidth;
+      laserBar.style.transition = "width 0.32s cubic-bezier(0.22, 1, 0.36, 1)";
+      laserBar.style.width = "74%";
+    }
+
+    function finishLaserIfRecent() {
+      try {
+        const ts = Number(window.sessionStorage.getItem("sc_nav_ts") || "0");
+        window.sessionStorage.removeItem("sc_nav_ts");
+        if (ts > 0 && Date.now() - ts < 3000) {
+          laserBar.style.transition = "none";
+          laserBar.style.width = "74%";
+          laser.classList.add("is-active");
+          void laserBar.offsetWidth;
+          laserBar.style.transition = "width 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+          laserBar.style.width = "100%";
+          laserTimer = setTimeout(() => {
+            laser.classList.remove("is-active");
+          }, 220);
+        }
+      } catch {
+        /* ignore storage errors */
+      }
+    }
+    finishLaserIfRecent();
+
+    // 2. Smart Hover Prefetch: Nạp sẵn tài liệu HTML & dữ liệu API ngay khi rê chuột lên menu!
+    const prefetchedPages = new Set();
+    function prefetchLinkTarget(link) {
+      if (!link || !link.href) return;
+      let url;
+      try {
+        url = new URL(link.href, window.location.href);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+
+      const key = getPageKey(url.pathname);
+      if (!key || !Object.prototype.hasOwnProperty.call(SECTION_ORDER, key)) return;
+
+      if (!prefetchedPages.has(url.pathname)) {
+        prefetchedPages.add(url.pathname);
+        const hint = document.createElement("link");
+        hint.rel = "prefetch";
+        hint.href = url.pathname + url.search;
+        document.head.appendChild(hint);
+      }
+
+      const endpoints = SECTION_API_WARMUP[key];
+      if (endpoints && window.SteamCamAPI && typeof window.SteamCamAPI.prefetch === "function") {
+        endpoints.forEach((ep) => window.SteamCamAPI.prefetch(ep));
+      }
+    }
+
+    document.addEventListener(
+      "pointerover",
+      (e) => {
+        const link = e.target.closest("a[href]");
+        if (link) prefetchLinkTarget(link);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      "focusin",
+      (e) => {
+        const link = e.target.closest("a[href]");
+        if (link) prefetchLinkTarget(link);
+      },
+      { passive: true }
+    );
+
+    // 3. Đồng bộ vòng đời Cross-Document View Transitions (pageswap / pagereveal / pageshow)
+    const supportsCrossDocVT =
+      typeof CSS !== "undefined" &&
+      typeof CSS.supports === "function" &&
+      CSS.supports("view-transition-name", "sc-topbar") &&
+      "onpagereveal" in window;
+
+    window.addEventListener("pageswap", (e) => {
+      const hoverPill = document.querySelector(".sc-nav-hover-pill");
+      if (hoverPill) hoverPill.style.opacity = "0";
+
+      if (e.viewTransition && e.activation && e.activation.entry && e.activation.entry.url) {
+        try {
+          const destUrl = new URL(e.activation.entry.url, window.location.href);
+          const dir = computeNavDirection(window.location.pathname, destUrl.pathname);
+          document.documentElement.setAttribute("data-sc-nav-dir", dir);
+          window.sessionStorage.setItem("sc_nav_dir", dir);
+        } catch {
+          /* ignore url parse errors */
+        }
+      }
     });
 
+    window.addEventListener("pagereveal", () => {
+      document.documentElement.classList.remove("sc-stage-leaving");
+      try {
+        const savedDir = window.sessionStorage.getItem("sc_nav_dir");
+        if (savedDir) {
+          document.documentElement.setAttribute("data-sc-nav-dir", savedDir);
+        }
+      } catch {
+        /* ignore storage errors */
+      }
+    });
+
+    window.addEventListener("pageshow", () => {
+      document.documentElement.classList.remove("sc-stage-leaving");
+      laser.classList.remove("is-active");
+    });
+
+    // 4. Bắt sự kiện click điều hướng nội bộ mượt mà (0ms độ trễ với View Transitions)
     document.addEventListener("click", (e) => {
       const link = e.target.closest("a[href]");
       if (!link) return;
       if (
         e.defaultPrevented ||
+        e.button !== 0 ||
         e.metaKey ||
         e.ctrlKey ||
         e.shiftKey ||
@@ -848,11 +1037,36 @@
         return;
       }
 
+      const dir = computeNavDirection(window.location.pathname, targetUrl.pathname);
+      document.documentElement.setAttribute("data-sc-nav-dir", dir);
+      try {
+        window.sessionStorage.setItem("sc_nav_dir", dir);
+        window.sessionStorage.setItem("sc_nav_dir_explicit", "1");
+        window.sessionStorage.setItem("sc_nav_ts", String(Date.now()));
+      } catch {
+        /* ignore storage errors */
+      }
+
+      // Ẩn lớp hover pill mờ để viên thuốc màu cam chính thức trượt sắc nét sang mục mới
+      const hoverPill = document.querySelector(".sc-nav-hover-pill");
+      if (hoverPill) hoverPill.style.opacity = "0";
+
+      const openSidebar = document.querySelector(".sidebar.open");
+      if (openSidebar) openSidebar.classList.remove("open");
+
+      startLaser();
+
+      // Trình duyệt hỗ trợ Cross-Document View Transitions: điều hướng tức thì 0ms để GPU morph mượt!
+      if (supportsCrossDocVT) {
+        return;
+      }
+
+      // Fallback cho trình duyệt cũ: chỉ chuyển mượt vùng nội dung chính, giữ nguyên Sidebar không chớp!
       e.preventDefault();
-      curtain.classList.add("is-leaving");
+      document.documentElement.classList.add("sc-stage-leaving");
       setTimeout(() => {
         window.location.href = targetUrl.href;
-      }, 170);
+      }, 145);
     });
   }
 

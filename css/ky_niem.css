@@ -6,9 +6,8 @@
 .km-tab.active { background: #f97316; color: #fff; border-color: #f97316; }
 .km-upload { background: #fff7ed; border: 1px dashed #fdba74; border-radius: 16px; padding: 18px; margin-bottom: 20px; }
 .km-upload h3 { margin: 0 0 12px; }
-.km-upload form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.km-upload form { position: relative; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .km-upload input[type="text"] { flex: 1 1 200px; padding: 10px 12px; border: 1px solid #fed7aa; border-radius: 10px; font-family: inherit; }
-.km-upload input[type="file"] { flex: 1 1 220px; }
 .km-note, .km-msg { margin: 8px 0 0; font-size: 13px; color: #6b7280; }
 .km-msg { color: #c2410c; font-weight: 600; }
 .km-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
@@ -25,7 +24,6 @@
 .km-empty { text-align: center; color: #6b7280; padding: 40px 0; }
 
 .km-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
-.km-upload form { position: relative; }
 .km-file-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; cursor: pointer; font-weight: 700; max-width: 260px; }
 .km-file-btn #kmFileLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .km-file-input:focus-visible + .km-file-btn, .km-file-btn:focus-within { outline: 2px solid #f97316; outline-offset: 2px; }

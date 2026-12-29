@@ -7,9 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Sriracha&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/auth.css?v=20261212-email-optional">
+    <link rel="stylesheet" href="../css/auth.css?v=20261229-3d-orange">
   </head>
-  <body class="auth-body">
+  <body class="auth-body" data-auth-theme="amber">
     <div class="auth-bg" aria-hidden="true">
       <span class="blob blob-1"></span>
       <span class="blob blob-2"></span>
@@ -25,9 +25,17 @@
           <span class="brand-group-tag">Cổng web nhóm Hội Bé Cam</span>
         </span>
       </a>
+
+      <div class="auth-theme-switcher" role="radiogroup" aria-label="Chọn tông màu nền">
+        <button type="button" class="auth-theme-btn is-active" data-auth-palette="amber" role="radio" aria-checked="true" title="Kính Đêm Hổ Phách">🌙 Hổ phách</button>
+        <button type="button" class="auth-theme-btn" data-auth-palette="sapphire" role="radio" aria-checked="false" title="Kính Xanh Đêm Sao">🌌 Xanh đêm</button>
+        <button type="button" class="auth-theme-btn" data-auth-palette="peach" role="radio" aria-checked="false" title="Kem Đào Hoàng Hôn">🍑 Kem đào</button>
+      </div>
     </header>
 
     <main class="auth-card" id="authCard">
+      <canvas class="auth-form-motes" id="authFormMotes" aria-hidden="true"></canvas>
+      <div class="auth-form-spotlight" aria-hidden="true"></div>
       <!-- Thanh chuyển đổi trên điện thoại -->
       <div class="mobile-switch" role="tablist" aria-label="Chuyển đổi đăng nhập hoặc đăng ký">
         <span class="mobile-switch-indicator" aria-hidden="true"></span>
@@ -253,49 +261,35 @@
         </section>
       </div>
 
-      <!-- ===== LỚP PHỦ TRƯỢT ===== -->
-      <div class="overlay-container">
-        <div class="overlay">
-          <span class="overlay-shape shape-1" aria-hidden="true"></span>
-          <span class="overlay-shape shape-2" aria-hidden="true"></span>
-          <span class="overlay-shape shape-3" aria-hidden="true"></span>
+      <!-- ===== LỚP PHỦ TRƯỢT 3D QUẢ CAM HẠT ===== -->
+      <div class="overlay-container" id="authOverlay3D">
+        <canvas class="auth-3d-canvas" id="auth3dBgCanvas" aria-hidden="true"></canvas>
+        <canvas class="auth-3d-canvas" id="auth3dPtCanvas" aria-hidden="true"></canvas>
+        <div class="overlay-3d-rim" aria-hidden="true"></div>
 
-          <div class="overlay-panel overlay-left">
-            <div class="overlay-mascot" aria-hidden="true">
-              <span class="mascot-halo"></span>
-              <img src="../img/hello.png" alt="">
-              <span class="float-chip chip-1">💬 Kết nối tình bạn</span>
-              <span class="float-chip chip-2">⭐ Sự kiện vui</span>
-            </div>
-            <h2>Chào mừng trở lại!</h2>
-            <p>Đã là thành viên nhóm Hội Bé Cam? Đăng nhập vào cổng web steamCam để xem thông báo mới và tham gia sự kiện nhé.</p>
-            <button type="button" class="ghost-button" data-auth-switch="login">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-              Đăng nhập
-            </button>
-          </div>
+        <div class="overlay-3d-hint" aria-hidden="true">
+          <span>Rê chuột lên Cam để hạt vỡ nhẹ · Kéo xoay 360°</span>
+        </div>
 
-          <div class="overlay-panel overlay-right">
-            <div class="overlay-mascot" aria-hidden="true">
-              <span class="mascot-halo"></span>
-              <img src="../img/hello.png" alt="">
-              <span class="float-chip chip-1">🎉 Miễn phí 100%</span>
-              <span class="float-chip chip-2">⚡ Chỉ 1 phút</span>
-            </div>
-            <h2>Xin chào, bạn mới!</h2>
-            <p>Tạo tài khoản trên cổng web steamCam để kết bạn, trò chuyện và cùng nhau phát triển trong nhóm Hội Bé Cam.</p>
-            <button type="button" class="ghost-button" data-auth-switch="register">
-              Đăng ký
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-          </div>
+        <div class="overlay-panel overlay-left">
+          <button type="button" class="ghost-button" data-auth-switch="login">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            Đăng nhập
+          </button>
+        </div>
+
+        <div class="overlay-panel overlay-right">
+          <button type="button" class="ghost-button" data-auth-switch="register">
+            Đăng ký
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
         </div>
       </div>
     </main>
 
     <script src="../js/error-popup.js?v=2"></script>
     <script src="../js/api-client.js"></script>
-    <script src="../js/auth-ui.js?v=20261212-slide2"></script>
+    <script src="../js/auth-ui.js?v=20261229-3d-orange"></script>
     <script src="../js/login.js?v=20261212-slide2"></script>
     <script src="../js/dang_ky.js?v=20261212-email-optional"></script>
   </body>
