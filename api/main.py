@@ -55,10 +55,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for directory in ("css", "html", "img", "js"):
-    static_dir = ROOT / directory
-    if static_dir.is_dir():
-        app.mount(f"/{directory}", StaticFiles(directory=static_dir), name=directory)
+if (ROOT / "css").is_dir():
+    app.mount("/css", StaticFiles(directory=ROOT / "css"), name="css")
+if (ROOT / "html").is_dir():
+    app.mount("/html", StaticFiles(directory=ROOT / "html"), name="html")
+if (ROOT / "img").is_dir():
+    app.mount("/img", StaticFiles(directory=ROOT / "img"), name="img")
+if (ROOT / "js").is_dir():
+    app.mount("/js", StaticFiles(directory=ROOT / "js"), name="js")
 
 UPLOAD_DIR = get_upload_dir()
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")

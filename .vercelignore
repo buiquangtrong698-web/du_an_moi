@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+api/steamcam.db
+api/steamcam.db-journal
+backups/
+tests/
+scripts/
+.vscode/
