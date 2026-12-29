@@ -1,7 +1,11 @@
+import logging
 import os
+import tempfile
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, event, inspect, text, update
@@ -9,6 +13,15 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
 load_dotenv()
+logger = logging.getLogger(__name__)
+
+_UNSUPPORTED_PSYCOPG_QUERY_KEYS = {
+    "pgbouncer",
+    "supa",
+    "schema",
+    "connection_limit",
+    "pool_timeout",
+}
 
 
 def resolve_raw_database_url() -> str | None:
@@ -17,6 +30,20 @@ def resolve_raw_database_url() -> str | None:
         if candidate and candidate.strip():
             return candidate
     return None
+
+
+def _strip_unsupported_pg_params(url: str) -> str:
+    parts = urlsplit(url)
+    if not parts.query:
+        return url
+    filtered = [
+        (k, v)
+        for k, v in parse_qsl(parts.query, keep_blank_values=True)
+        if k.lower() not in _UNSUPPORTED_PSYCOPG_QUERY_KEYS
+    ]
+    return urlunsplit(
+        (parts.scheme, parts.netloc, parts.path, urlencode(filtered), parts.fragment)
+    )
 
 
 def _sqlite_disallowed(is_vercel: bool, app_env: str, allow_sqlite_override: bool) -> bool:
@@ -33,16 +60,34 @@ def normalize_database_url(
     allow_sqlite_override: bool | None = None,
 ) -> str:
     vercel_flag = bool(os.getenv("VERCEL")) if is_vercel is None else is_vercel
+    explicit_app_env = os.getenv("APP_ENV", "").strip().lower()
     env_name = (
-        os.getenv("APP_ENV", os.getenv("VERCEL_ENV", "development"))
+        (explicit_app_env or os.getenv("VERCEL_ENV", "development"))
         if app_env is None
         else app_env
     ).strip().lower()
-    sqlite_override = (
-        os.getenv("ALLOW_SQLITE_ON_VERCEL", "").strip().lower() in {"1", "true", "yes"}
-        if allow_sqlite_override is None
-        else allow_sqlite_override
-    )
+
+    if allow_sqlite_override is None:
+        raw_override = os.getenv("ALLOW_SQLITE_ON_VERCEL", "").strip().lower()
+        require_ext = os.getenv("REQUIRE_EXTERNAL_DB", "").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+        }
+        if raw_override in {"1", "true", "yes"}:
+            sqlite_override = True
+        elif raw_override in {"0", "false", "no"} or require_ext:
+            sqlite_override = False
+        elif vercel_flag and explicit_app_env != "production" and not (raw_url and raw_url.strip()):
+            logger.warning(
+                "DATABASE_URL chưa được cấu hình trên Vercel; tạm thời dùng SQLite tại /tmp/steamcam.db. "
+                "Hãy cấu hình DATABASE_URL / POSTGRES_URL để dữ liệu được lưu bền vững."
+            )
+            sqlite_override = True
+        else:
+            sqlite_override = False
+    else:
+        sqlite_override = allow_sqlite_override
 
     if not raw_url or not raw_url.strip():
         if _sqlite_disallowed(vercel_flag, env_name, sqlite_override):
@@ -50,6 +95,9 @@ def normalize_database_url(
                 "DATABASE_URL (PostgreSQL) bắt buộc phải được cấu hình trên Vercel/Production. "
                 "Hệ thống từ chối tự động rơi về SQLite để tránh mất hoặc lệch dữ liệu."
             )
+        if vercel_flag:
+            tmp_db = Path(tempfile.gettempdir()) / "steamcam.db"
+            return f"sqlite:///{tmp_db.as_posix()}"
         local_db = Path(__file__).resolve().parent / "steamcam.db"
         return f"sqlite:///{local_db.as_posix()}"
 
@@ -60,6 +108,9 @@ def normalize_database_url(
         url = "postgresql+psycopg://" + url[len("postgresql://") :]
     elif url.startswith("mysql://"):
         url = "mysql+pymysql://" + url[len("mysql://") :]
+
+    if url.startswith("postgresql+psycopg://"):
+        url = _strip_unsupported_pg_params(url)
 
     if url.startswith("mysql+pymysql://") and "charset=" not in url.lower():
         separator = "&" if "?" in url else "?"
@@ -102,12 +153,20 @@ def get_database_backend() -> str:
         return "unknown"
 
 
+_db_init_lock = threading.Lock()
+_db_initialized = False
+
+
 def initialize_database() -> None:
     from .model import Base, Member
     from .model.seed import seed_default_rules
 
     Base.metadata.create_all(bind=engine)
-    member_columns = {column["name"] for column in inspect(engine).get_columns("members")}
+    inspector = inspect(engine)
+    cols_info = {column["name"]: column for column in inspector.get_columns("members")}
+    member_columns = set(cols_info.keys())
+    backend = get_database_backend()
+
     if "is_featured" not in member_columns:
         with engine.begin() as connection:
             connection.execute(
@@ -141,15 +200,25 @@ def initialize_database() -> None:
                 )
             )
     if "session_expires_at" not in member_columns:
-        datetime_type = (
-            "TIMESTAMP" if get_database_backend() == "postgresql" else "DATETIME"
-        )
+        datetime_type = "TIMESTAMP" if backend == "postgresql" else "DATETIME"
         with engine.begin() as connection:
             connection.execute(
                 text(
-                    f"ALTER TABLE members ADD COLUMN session_expires_at {datetime_type} NULL"
+                    f"ALTER TABLE members ADD COLUMN session_expires_at {datetime_type}"
                 )
             )
+    if "avatar_url" in cols_info and "CHAR" in str(cols_info["avatar_url"].get("type", "")).upper():
+        if backend == "postgresql":
+            with engine.begin() as connection:
+                connection.execute(
+                    text("ALTER TABLE members ALTER COLUMN avatar_url TYPE TEXT")
+                )
+        elif backend == "mysql":
+            with engine.begin() as connection:
+                connection.execute(
+                    text("ALTER TABLE members MODIFY COLUMN avatar_url LONGTEXT NULL")
+                )
+
     with SessionLocal() as db:
         db.execute(
             update(Member)
@@ -160,13 +229,25 @@ def initialize_database() -> None:
         db.commit()
 
 
+def ensure_database_initialized() -> None:
+    global _db_initialized
+    if _db_initialized:
+        return
+    with _db_init_lock:
+        if _db_initialized:
+            return
+        initialize_database()
+        _db_initialized = True
+
+
 @asynccontextmanager
 async def lifespan(_: object) -> AsyncIterator[None]:
-    initialize_database()
+    ensure_database_initialized()
     yield
 
 
 def get_db():
+    ensure_database_initialized()
     db = SessionLocal()
     try:
         yield db

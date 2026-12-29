@@ -119,15 +119,21 @@ class ApiSecurityAndPermissionsTests(unittest.TestCase):
             )
 
         pg_url = normalize_database_url(
-            "postgres://steamcam:secret@db.example.com:5432/steamcam",
+            "postgres://steamcam:secret@db.example.com:5432/steamcam?sslmode=require&pgbouncer=true&supa=base-pooler.x",
             is_vercel=True,
             app_env="production",
             allow_sqlite_override=False,
         )
         self.assertEqual(
             pg_url,
-            "postgresql+psycopg://steamcam:secret@db.example.com:5432/steamcam",
+            "postgresql+psycopg://steamcam:secret@db.example.com:5432/steamcam?sslmode=require",
         )
+
+        # Trên Vercel khi chưa cấu hình DATABASE_URL (mặc định allow_sqlite_override=None),
+        # hệ thống rơi an toàn về /tmp/steamcam.db thay vì crash serverless function
+        vercel_fallback = normalize_database_url(None, is_vercel=True)
+        self.assertTrue(vercel_fallback.startswith("sqlite:///"))
+        self.assertTrue(vercel_fallback.endswith("/steamcam.db"))
 
     def test_regular_user_forbidden_from_admin_and_leader_endpoints(self) -> None:
         admin, _ = self._create_member("admin1", role="admin")

@@ -2,6 +2,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import os
 import secrets
 import time
@@ -12,6 +13,7 @@ from dotenv import load_dotenv
 from fastapi import Request, Response
 
 load_dotenv()
+logger = logging.getLogger(__name__)
 
 
 _PASSWORD_HASHER = PasswordHasher(
@@ -26,7 +28,7 @@ _DEV_SECRETS = {
     "change-this-to-a-long-random-secret",
     "",
 }
-_TOKEN_SECRET = os.getenv("SECRET_KEY", "change-this-development-secret")
+_RAW_SECRET = os.getenv("SECRET_KEY", "change-this-development-secret").strip()
 _TOKEN_LIFETIME = 60 * 60 * 24 * 7
 TOKEN_LIFETIME = _TOKEN_LIFETIME
 
@@ -34,12 +36,34 @@ TOKEN_COOKIE_NAME = "steamcam_access_token"
 CSRF_COOKIE_NAME = "steamcam_csrf_token"
 CSRF_HEADER_NAME = "X-CSRF-Token"
 
+_EXPLICIT_PRODUCTION = os.getenv("APP_ENV", "development").strip().lower() == "production"
 _IS_PRODUCTION = (
-    os.getenv("APP_ENV", "development").strip().lower() == "production"
+    _EXPLICIT_PRODUCTION
     or os.getenv("VERCEL_ENV", "").strip().lower() == "production"
 )
-if _IS_PRODUCTION and _TOKEN_SECRET.strip() in _DEV_SECRETS:
-    raise RuntimeError("SECRET_KEY phải được cấu hình bảo mật trước khi chạy Production.")
+
+if _RAW_SECRET in _DEV_SECRETS:
+    if _EXPLICIT_PRODUCTION and not os.getenv("VERCEL"):
+        raise RuntimeError("SECRET_KEY phải được cấu hình bảo mật trước khi chạy Production.")
+    if _IS_PRODUCTION:
+        seed_material = "|".join(
+            [
+                "steamcam-vercel-fallback-key",
+                os.getenv("VERCEL_PROJECT_ID", ""),
+                os.getenv("VERCEL_GIT_REPO_SLUG", ""),
+                os.getenv("DATABASE_URL", ""),
+                os.getenv("POSTGRES_URL", ""),
+            ]
+        )
+        _TOKEN_SECRET = hashlib.sha256(seed_material.encode("utf-8")).hexdigest()
+        logger.warning(
+            "SECRET_KEY chưa được cấu hình trên Vercel; đang dùng khóa dự phòng. "
+            "Hãy thêm biến môi trường SECRET_KEY trên Vercel Dashboard để tăng cường bảo mật."
+        )
+    else:
+        _TOKEN_SECRET = _RAW_SECRET or "change-this-development-secret"
+else:
+    _TOKEN_SECRET = _RAW_SECRET
 
 _DUMMY_PASSWORD_HASH = _PASSWORD_HASHER.hash("steamcam-dummy-password-placeholder")
 

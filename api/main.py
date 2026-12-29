@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 ROOT = Path(__file__).resolve().parents[1]
-if not __package__ and str(ROOT) not in sys.path:
+if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from api.database import get_database_backend, lifespan
